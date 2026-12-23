@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1e3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OMR Scanner">
+<title>OMR Scanner — ตรวจกระดาษคำตอบหลายวิชา (40 ข้อ ก–จ)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans Thai', 'Sarabun', 'Leelawadee UI', 'Tahoma', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+    line-height: 1.45;
+  }
+  .min-h-screen { min-height: 100vh; }
+  .flex { display: flex; }
+  .inline-flex { display: inline-flex; }
+  .flex-col { flex-direction: column; }
+  .flex-wrap { flex-wrap: wrap; }
+  .flex-1 { flex: 1 1 0%; }
+  .shrink-0 { flex-shrink: 0; }
+  .items-center { align-items: center; }
+  .items-end { align-items: flex-end; }
+  .justify-between { justify-content: space-between; }
+  .justify-center { justify-content: center; }
+  .grid { display: grid; }
+  .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+  .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hidden { display: none !important; }
+  .block { display: block; }
+  .inline-block { display: inline-block; }
+  .relative { position: relative; }
+  .absolute { position: absolute; }
+  .fixed { position: fixed; }
+  .sticky { position: sticky; }
+  .top-0 { top: 0; }
+  .inset-0 { inset: 0; }
+  .bottom-3 { bottom: 0.75rem; }
+  .bottom-5 { bottom: 1.25rem; }
+  .left-0 { left: 0; }
+  .right-0 { right: 0; }
+  .left-1\/2 { left: 50%; }
+  .-translate-x-1\/2 { transform: translateX(-50%); }
+  .z-30 { z-index: 30; }
+  .z-50 { z-index: 50; }
+  .w-full { width: 100%; }
+  .w-24 { width: 6rem; }
+  .w-36 { width: 9rem; }
+  .w-9 { width: 2.25rem; }
+  .w-7 { width: 1.75rem; }
+  .w-6 { width: 1.5rem; }
+  .w-5 { width: 1.25rem; }
+  .w-4 { width: 1rem; }
+  .w-3 { width: 0.75rem; }
+  .w-2\.5 { width: 0.625rem; }
+  .h-auto { height: auto; }
+  .h-full { height: 100%; }
+  .h-9 { height: 2.25rem; }
+  .h-7 { height: 1.75rem; }
+  .h-5 { height: 1.25rem; }
+  .h-4 { height: 1rem; }
+  .h-3 { height: 0.75rem; }
+  .h-2\.5 { height: 0.625rem; }
+  .min-w-0 { min-width: 0; }
+  .min-w-\[200px\] { min-width: 200px; }
+  .min-w-\[210px\] { min-width: 210px; }
+  .max-w-5xl { max-width: 64rem; }
+  .max-w-md { max-width: 28rem; }
+  .max-w-\[160px\] { max-width: 160px; }
+  .mx-auto { margin-left: auto; margin-right: auto; }
+  .ml-1 { margin-left: 0.25rem; }
+  .mb-1 { margin-bottom: 0.25rem; }
+  .p-1 { padding: 0.25rem; }
+  .p-2 { padding: 0.5rem; }
+  .p-2\.5 { padding: 0.625rem; }
+  .p-3 { padding: 0.75rem; }
+  .p-4 { padding: 1rem; }
+  .p-5 { padding: 1.25rem; }
+  .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+  .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+  .px-4 { padding-left: 1rem; padding-right: 1rem; }
+  .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+  .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+  .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+  .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+  .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+  .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+  .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .pb-1 { padding-bottom: 0.25rem; }
+  .pb-2\.5 { padding-bottom: 0.625rem; }
+  .gap-1 { gap: 0.25rem; }
+  .gap-1\.5 { gap: 0.375rem; }
+  .gap-2 { gap: 0.5rem; }
+  .gap-2\.5 { gap: 0.625rem; }
+  .gap-3 { gap: 0.75rem; }
+  .gap-4 { gap: 1rem; }
+  .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+  .space-y-2 > * + * { margin-top: 0.5rem; }
+  .space-y-3 > * + * { margin-top: 0.75rem; }
+  .space-y-4 > * + * { margin-top: 1rem; }
+  .rounded { border-radius: 0.25rem; }
+  .rounded-md { border-radius: 0.375rem; }
+  .rounded-lg { border-radius: 0.5rem; }
+  .rounded-xl { border-radius: 0.75rem; }
+  .rounded-full { border-radius: 9999px; }
+  .rounded-tl-sm { border-top-left-radius: 0.125rem; }
+  .rounded-tr-sm { border-top-right-radius: 0.125rem; }
+  .rounded-bl-sm { border-bottom-left-radius: 0.125rem; }
+  .rounded-br-sm { border-bottom-right-radius: 0.125rem; }
+  .border { border: 1px solid #e2e8f0; }
+  .border-b { border-bottom: 1px solid #e2e8f0; }
+  .border-t-4 { border-top: 4px solid; }
+  .border-b-4 { border-bottom: 4px solid; }
+  .border-l-4 { border-left: 4px solid; }
+  .border-r-4 { border-right: 4px solid; }
+  .border-collapse { border-collapse: collapse; }
+  .border-slate-100 { border-color: #f1f5f9; }
+  .border-slate-200 { border-color: #e2e8f0; }
+  .border-slate-300 { border-color: #cbd5e1; }
+  .border-emerald-200 { border-color: #a7f3d0; }
+  .border-emerald-400 { border-color: #34d399; }
+  .border-rose-200 { border-color: #fecdd3; }
+  .border-amber-200 { border-color: #fde68a; }
+  .border-\[\#1e3a5f\]\/25 { border-color: rgba(30, 58, 95, 0.25); }
+  .bg-white { background-color: #ffffff; }
+  .bg-white\/10 { background-color: rgba(255, 255, 255, 0.1); }
+  .bg-white\/15 { background-color: rgba(255, 255, 255, 0.15); }
+  .bg-black { background-color: #000000; }
+  .bg-black\/50 { background-color: rgba(0, 0, 0, 0.5); }
+  .bg-transparent { background-color: transparent; }
+  .bg-slate-50 { background-color: #f8fafc; }
+  .bg-slate-100 { background-color: #f1f5f9; }
+  .bg-slate-200 { background-color: #e2e8f0; }
+  .bg-slate-900 { background-color: #0f172a; }
+  .bg-\[\#1e3a5f\] { background-color: #1e3a5f; }
+  .bg-\[\#1e3a5f\]\/10 { background-color: rgba(30, 58, 95, 0.1); }
+  .bg-emerald-50 { background-color: #ecfdf5; }
+  .bg-emerald-100 { background-color: #d1fae5; }
+  .bg-emerald-500 { background-color: #10b981; }
+  .bg-emerald-600 { background-color: #059669; }
+  .bg-sky-600 { background-color: #0284c7; }
+  .hover\:bg-sky-700:hover { background-color: #0369a1; }
+  .bg-amber-50 { background-color: #fffbeb; }
+  .bg-amber-100 { background-color: #fef3c7; }
+  .bg-amber-400 { background-color: #fbbf24; }
+  .bg-rose-50 { background-color: #fff1f2; }
+  .bg-rose-100 { background-color: #ffe4e6; }
+  .bg-rose-500 { background-color: #f43f5e; }
+  .bg-rose-700 { background-color: #be123c; }
+  .bg-indigo-100 { background-color: #e0e7ff; }
+  .text-white { color: #ffffff; }
+  .text-white\/90 { color: rgba(255, 255, 255, 0.9); }
+  .text-slate-200 { color: #e2e8f0; }
+  .text-slate-400 { color: #94a3b8; }
+  .text-slate-500 { color: #64748b; }
+  .text-slate-600 { color: #475569; }
+  .text-slate-700 { color: #334155; }
+  .text-slate-800 { color: #1e293b; }
+  .text-slate-900 { color: #0f172a; }
+  .text-\[\#1e3a5f\] { color: #1e3a5f; }
+  .text-emerald-700 { color: #047857; }
+  .text-emerald-800 { color: #065f46; }
+  .text-rose-600 { color: #e11d48; }
+  .text-rose-700 { color: #be123c; }
+  .text-rose-800 { color: #9f1239; }
+  .text-amber-600 { color: #d97706; }
+  .text-amber-700 { color: #b45309; }
+  .text-amber-800 { color: #92400e; }
+  .text-sky-700 { color: #0369a1; }
+  .text-indigo-900 { color: #312e81; }
+  .text-\[11px\] { font-size: 11px; }
+  .text-xs { font-size: 0.75rem; line-height: 1.4; }
+  .text-sm { font-size: 0.875rem; line-height: 1.45; }
+  .text-base { font-size: 1rem; line-height: 1.5; }
+  .text-lg { font-size: 1.125rem; line-height: 1.4; }
+  .text-2xl { font-size: 1.5rem; line-height: 1.25; }
+  .font-medium { font-weight: 500; }
+  .font-semibold { font-weight: 600; }
+  .font-bold { font-weight: 700; }
+  .font-extrabold { font-weight: 800; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .text-left { text-align: left; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .leading-tight { line-height: 1.25; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .overflow-hidden { overflow: hidden; }
+  .overflow-x-auto { overflow-x: auto; }
+  .select-none { user-select: none; }
+  .pointer-events-none { pointer-events: none; }
+  .opacity-0 { opacity: 0; }
+  .opacity-65 { opacity: 0.65; }
+  .shadow-sm { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+  .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1); }
+  .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1); }
+  .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+  .outline-none { outline: none; }
+  .cursor-pointer { cursor: pointer; }
+  .transition { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+  .touch-none { touch-action: none; }
+  .accent-\[\#1e3a5f\] { accent-color: #1e3a5f; }
+  .divide-y > tr + tr td { border-top: 1px solid #f1f5f9; }
+  button { cursor: pointer; border: none; font-family: inherit; }
+  input, select { font-family: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #1e3a5f; outline-offset: 1px; }
+  .hover\:bg-\[\#162d4b\]:hover { background-color: #162d4b; }
+  .hover\:bg-emerald-600:hover { background-color: #059669; }
+  .hover\:bg-emerald-700:hover { background-color: #047857; }
+  .hover\:bg-slate-50:hover { background-color: #f8fafc; }
+  .hover\:bg-slate-100:hover { background-color: #f1f5f9; }
+  .hover\:bg-slate-300:hover { background-color: #cbd5e1; }
+  .hover\:bg-indigo-200:hover { background-color: #c7d2fe; }
+  .hover\:bg-rose-200:hover { background-color: #fecdd3; }
+  .hover\:text-white:hover { color: #ffffff; }
+  .hover\:underline:hover { text-decoration: underline; }
+  .focus\:border-\[\#1e3a5f\]:focus { border-color: #1e3a5f; }
+  .tab-btn { background: transparent; color: rgba(255,255,255,0.92); }
+  .tab-btn.active {
+    background: #162d4b;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+  .corner-handle { touch-action: none; cursor: grab; }
+  .corner-handle:active { cursor: grabbing; }
+  .choice-pill { border: 1px solid #cbd5e1; transition: all 0.12s ease; }
+  .choice-pill.selected {
+    background: #1e3a5f;
+    color: #ffffff;
+    border-color: #1e3a5f;
+    font-weight: 700;
+  }
+  .toast { transition: opacity 0.25s ease, transform 0.25s ease; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+  .animate-pulse { animation: pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  @media (min-width: 640px) {
+    .sm\:text-lg { font-size: 1.125rem; }
+    .sm\:text-sm { font-size: 0.875rem; }
+    .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (min-width: 768px) {
+    .md\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  /* Animated Splash Screen */
+  #splashScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(155deg, #1e3a5f 0%, #0f243d 100%);
+    color: #ffffff;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    cursor: pointer;
+  }
+  #splashScreen.splash-hide {
+    opacity: 0;
+    transform: scale(1.04);
+    pointer-events: none;
+  }
+  .splash-icon-wrap {
+    width: 112px;
+    height: 112px;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+    animation: splashPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    margin-bottom: 18px;
+  }
+  @keyframes splashPop {
+    0% { opacity: 0; transform: scale(0.72) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .scan-line {
+    animation: scanSweep 1.35s ease-in-out infinite;
+    transform-origin: center;
+  }
+  @keyframes scanSweep {
+    0% { transform: translateY(-22px); opacity: 0.45; }
+    50% { transform: translateY(22px); opacity: 1; }
+    100% { transform: translateY(-22px); opacity: 0.45; }
+  }
+  .splash-dot {
+    animation: dotFill 1.5s ease-in-out infinite;
+  }
+  .splash-dot.d2 { animation-delay: 0.3s; }
+  .splash-dot.d3 { animation-delay: 0.6s; }
+  @keyframes dotFill {
+    0%, 100% { fill: #93c5fd; opacity: 0.55; }
+    45%, 65% { fill: #34d399; opacity: 1; }
+  }
+  .splash-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    margin: 0;
+    animation: fadeUp 0.55s ease 0.15s both;
+  }
+  .splash-sub {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    margin: 6px 0 22px;
+    animation: fadeUp 0.55s ease 0.25s both;
+  }
+  @keyframes fadeUp {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .splash-bar {
+    width: 150px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+  }
+  .splash-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #34d399, #fbbf24);
+    animation: loadBar 1.65s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  @keyframes loadBar {
+    0% { width: 0%; }
+    100% { width: 100%; }
+  }
+  .splash-skip {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.55);
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- Splash Screen Animation -->
+<div id="splashScreen" title="แตะเพื่อข้าม">
+  <div class="splash-icon-wrap">
+    <svg width="78" height="78" viewBox="0 0 120 120" fill="none">
+      <rect x="14" y="14" width="16" height="16" rx="3" fill="#ffffff"/>
+      <rect x="90" y="14" width="16" height="16" rx="3" fill="#ffffff"/>
+      <rect x="14" y="90" width="16" height="16" rx="3" fill="#ffffff"/>
+      <rect x="90" y="90" width="16" height="16" rx="3" fill="#ffffff"/>
+      <circle class="splash-dot" cx="44" cy="44" r="7.5" fill="#93c5fd"/>
+      <circle cx="64" cy="44" r="7.5" fill="none" stroke="#93c5fd" stroke-width="3"/>
+      <circle cx="80" cy="44" r="7.5" fill="none" stroke="#93c5fd" stroke-width="3"/>
+      <circle cx="44" cy="64" r="7.5" fill="none" stroke="#93c5fd" stroke-width="3"/>
+      <circle class="splash-dot d2" cx="64" cy="64" r="7.5" fill="#93c5fd"/>
+      <circle cx="80" cy="64" r="7.5" fill="none" stroke="#93c5fd" stroke-width="3"/>
+      <circle cx="44" cy="84" r="7.5" fill="none" stroke="#93c5fd" stroke-width="3"/>
+      <circle cx="64" cy="84" r="7.5" fill="none" stroke="#93c5fd" stroke-width="3"/>
+      <circle class="splash-dot d3" cx="80" cy="84" r="7.5" fill="#93c5fd"/>
+      <rect class="scan-line" x="20" y="60" width="80" height="4.5" rx="2.5" fill="#fbbf24"/>
+    </svg>
+  </div>
+  <h2 class="splash-title">OMR Scanner</h2>
+  <p class="splash-sub">ระบบสแกนตรวจกระดาษคำตอบหลายวิชา</p>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  <div class="splash-skip">แตะหน้าจอเพื่อเข้าใช้งานทันที</div>
+</div>
+
+<!-- Header -->
+<header class="bg-[#1e3a5f] text-white shadow-md sticky top-0 z-30">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7V5a2 2 0 012-2h2M4 17v2a2 2 0 002 2h2m8-18h2a2 2 0 012 2v2m-4 14h2a2 2 0 002-2v-2M9 12h6M9 8h6M9 16h3"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-base sm:text-lg font-bold leading-tight truncate">ระบบสแกนตรวจกระดาษคำตอบ OMR (หลายวิชา)</h1>
+        <p id="headerSubtitle" class="text-xs text-slate-200 truncate">เลือกชุดเฉลยวิชาที่ต้องการ · 40 ข้อ 5 ตัวเลือก (ก–จ)</p>
+      </div>
+    </div>
+    <nav class="flex items-center gap-1 bg-white/10 p-1 rounded-lg">
+      <button type="button" data-tab="scan" class="tab-btn active px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap">สแกนตรวจ</button>
+      <button type="button" data-tab="key" class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-white/90 hover:text-white whitespace-nowrap">ตั้งเฉลย</button>
+      <button type="button" data-tab="results" class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold text-white/90 hover:text-white whitespace-nowrap">
+        ผลคะแนน <span id="navCount" class="ml-1 bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded-full text-[11px] font-bold">0</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 flex-1 space-y-4">
+
+  <!-- TAB 1: SCAN -->
+  <section id="tab-scan" class="space-y-4">
+    <!-- Controls Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+      <div class="flex flex-wrap items-center gap-2 pb-2.5 border-b border-slate-100">
+        <label for="scanPresetSelect" class="text-xs font-bold text-slate-700 whitespace-nowrap">เลือกวิชา/ชุดเฉลย:</label>
+        <select id="scanPresetSelect" class="flex-1 min-w-[210px] max-w-md px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-sm font-semibold text-[#1e3a5f] focus:border-[#1e3a5f] outline-none">
+          <option value="physics2">ฟิสิกส์เพิ่มเติม 2 ม.4 (ว30202) — บทที่ 4</option>
+          <option value="sci_basic">วิทยาศาสตร์พื้นฐาน ม.6 (ว33102) — หน่วยที่ 5–6</option>
+          <option value="custom">กำหนดเอง (แก้ไขในแท็บตั้งเฉลย)</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnStartCam" class="inline-flex items-center gap-2 bg-[#1e3a5f] hover:bg-[#162d4b] text-white font-semibold px-4 py-2 rounded-lg text-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h4l2-3h6l2 3h4v12H3V7z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            เปิดกล้องสแกน
+          </button>
+          <label class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h4l2-3h6l2 3h4v12H3V7z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            ถ่ายรูปด้วยกล้องมือถือ
+            <input type="file" id="mobileCamInput" accept="image/*" capture="environment" class="hidden">
+          </label>
+          <label class="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold px-4 py-2 rounded-lg text-sm cursor-pointer transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5-5m0 0l5 5m-5-5v12"/></svg>
+            อัปโหลดรูป (เลือกได้หลายใบ)
+            <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+          </label>
+          <button type="button" id="btnStopCam" class="hidden inline-flex items-center gap-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-3 py-2 rounded-lg text-sm">
+            ปิดกล้อง
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+          <label for="thresholdSlider" class="font-semibold whitespace-nowrap">ความไวการฝน:</label>
+          <input type="range" id="thresholdSlider" min="0.18" max="0.65" step="0.02" value="0.34" class="w-24 accent-[#1e3a5f]">
+          <span id="thresholdVal" class="font-mono font-bold w-9 text-right">34%</span>
+        </div>
+      </div>
+
+      <!-- Camera View -->
+      <div id="cameraBox" class="hidden relative bg-black rounded-xl overflow-hidden max-w-md mx-auto">
+        <video id="video" playsinline autoplay muted class="w-full h-auto block"></video>
+        <!-- Alignment guide overlay -->
+        <div class="pointer-events-none absolute inset-0 p-5 flex flex-col justify-between">
+          <div class="flex justify-between">
+            <div class="w-7 h-7 border-t-4 border-l-4 border-emerald-400 rounded-tl-sm"></div>
+            <div class="w-7 h-7 border-t-4 border-r-4 border-emerald-400 rounded-tr-sm"></div>
+          </div>
+          <div class="text-center text-white/90 text-xs bg-black/50 rounded-full px-3 py-1 mx-auto">เล็งให้จุดดำทั้ง 4 มุมอยู่ในกรอบ</div>
+          <div class="flex justify-between">
+            <div class="w-7 h-7 border-b-4 border-l-4 border-emerald-400 rounded-bl-sm"></div>
+            <div class="w-7 h-7 border-b-4 border-r-4 border-emerald-400 rounded-br-sm"></div>
+          </div>
+        </div>
+        <div class="absolute bottom-3 left-0 right-0 flex justify-center">
+          <button type="button" id="btnCapture" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-2.5 rounded-full shadow-lg text-sm flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-white animate-pulse"></span>
+            ถ่ายภาพและตรวจทันที
+          </button>
+        </div>
+      </div>
+
+      <p id="scanStatus" class="text-xs text-slate-600">รองรับกระดาษคำตอบ OMR 40 ข้อ 5 ตัวเลือก (ก–จ) ที่มีจุดมาร์กเกอร์สี่เหลี่ยมสีดำ 4 มุม · แนะนำถ่ายในที่แสงสว่างสม่ำเสมอ</p>
+    </div>
+
+    <!-- Workspace: Adjust Corners (Left) & Graded Output (Right) -->
+    <div id="workspaceGrid" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Raw image with draggable 4 corners -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-slate-800">1. ปรับมุมจุดดำ 4 มุม (หากตรวจพลาด)</h2>
+          <button type="button" id="btnReprocess" class="bg-[#1e3a5f] hover:bg-[#162d4b] text-white text-xs font-semibold px-3 py-1.5 rounded-lg">ประมวลผลใหม่</button>
+        </div>
+        <div class="relative bg-slate-100 rounded-lg overflow-hidden select-none" id="rawContainer">
+          <canvas id="rawCanvas" class="w-full h-auto block"></canvas>
+          <svg id="cornerOverlay" class="absolute inset-0 w-full h-full touch-none"></svg>
+        </div>
+        <p class="text-[11px] text-slate-500">ลากวงกลมสีส้มทั้ง 4 มุมไปวางตรงกลางจุดสี่เหลี่ยมสีดำมุมกระดาษ แล้วกด "ประมวลผลใหม่"</p>
+      </div>
+
+      <!-- Graded result canvas & save bar -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-slate-800">2. ผลการตรวจสแกน</h2>
+          <span id="badgeDetect" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">จับมุมอัตโนมัติ</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-50 rounded-lg p-2 border border-slate-200">
+            <div class="text-[11px] text-slate-500">รหัสนักเรียน</div>
+            <input type="text" id="curStudentId" maxlength="10" placeholder="—" class="w-full text-center font-mono font-bold text-sm bg-transparent border-b border-slate-300 focus:border-[#1e3a5f] outline-none">
+          </div>
+          <div class="bg-slate-50 rounded-lg p-2 border border-slate-200">
+            <div class="text-[11px] text-slate-500">เลขที่</div>
+            <input type="text" id="curSeatNo" maxlength="4" placeholder="—" class="w-full text-center font-mono font-bold text-sm bg-transparent border-b border-slate-300 focus:border-[#1e3a5f] outline-none">
+          </div>
+          <div class="bg-[#1e3a5f]/10 rounded-lg p-2 border border-[#1e3a5f]/25">
+            <div class="text-[11px] text-[#1e3a5f] font-semibold">คะแนนที่ได้</div>
+            <div id="curScoreText" class="font-bold text-base text-[#1e3a5f]">0 / 20</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>ถูก <b id="curCorrect">0</b></span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>ผิด <b id="curWrong">0</b></span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>ว่าง/ฝนซ้ำ <b id="curBlank">0</b></span>
+          </div>
+          <button type="button" id="btnSaveResult" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3.5 py-1.5 rounded-lg text-xs">
+            + บันทึกผลคะแนนนี้
+          </button>
+        </div>
+
+        <div class="bg-slate-100 rounded-lg overflow-hidden border border-slate-200">
+          <canvas id="warpedCanvas" class="w-full h-auto block"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed per-item breakdown for latest scan -->
+    <div id="detailCard" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-2">
+      <h3 class="text-sm font-bold text-slate-800">รายละเอียดคำตอบรายข้อ (1–40)</h3>
+      <div id="detailGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 text-xs"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ANSWER KEY -->
+  <section id="tab-key" class="hidden space-y-4">
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="flex-1 min-w-[200px]">
+          <label for="subjectInput" class="block text-xs font-bold text-slate-700 mb-1">ชื่อวิชา / ชุดข้อสอบ</label>
+          <input type="text" id="subjectInput" value="ฟิสิกส์เพิ่มเติม 2 (ว30202)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#1e3a5f] outline-none">
+        </div>
+        <div class="w-36">
+          <label for="ptsInput" class="block text-xs font-bold text-slate-700 mb-1">คะแนนต่อข้อ</label>
+          <input type="number" id="ptsInput" step="0.25" min="0.25" value="0.5" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-[#1e3a5f] outline-none">
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnResetPhysicsKey" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-3 py-2 rounded-lg">โหลดเฉลย ว30202 (ฟิสิกส์ 2)</button>
+          <button type="button" id="btnLoadSciKey" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-xs font-semibold px-3 py-2 rounded-lg">โหลดเฉลย ว33102 (วิทย์พื้นฐาน)</button>
+          <button type="button" id="btnSaveKey" class="bg-[#1e3a5f] hover:bg-[#162d4b] text-white text-xs font-semibold px-4 py-2 rounded-lg">บันทึกเฉลย</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1.5">
+        <label for="pasteKeyInput" class="block text-xs font-semibold text-slate-700">วางเฉลยแบบเร็ว (40 ตัวอักษร ก–จ เช่น ขงกคจ...)</label>
+        <div class="flex gap-2">
+          <input type="text" id="pasteKeyInput" placeholder="พิมพ์หรือวางเฉลย 40 ตัวอักษรติดกัน..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 text-sm outline-none focus:border-[#1e3a5f]">
+          <button type="button" id="btnApplyPaste" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0">นำไปใช้</button>
+        </div>
+      </div>
+
+      <div id="keySummary" class="text-xs text-slate-600 font-medium"></div>
+      <div id="keyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: RESULTS LEDGER -->
+  <section id="tab-results" class="hidden space-y-4">
+    <!-- Google Sheets Sync Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block" id="syncDot"></span>
+          <h2 class="text-sm font-bold text-slate-800">เชื่อมต่อฐานข้อมูล Google Sheets (กันเน็ตหลุด)</h2>
+        </div>
+        <span id="pendingBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">รอซิงก์ 0 รายการ</span>
+      </div>
+      <div class="flex flex-wrap gap-2" id="gasUrlRow">
+        <input type="url" id="gasUrlInput" placeholder="วางลิงก์ Google Apps Script Web App (ลงท้ายด้วย /exec)" class="flex-1 min-w-[220px] px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm outline-none focus:border-[#1e3a5f]">
+        <button type="button" id="btnSaveGasUrl" class="bg-[#1e3a5f] hover:bg-[#162d4b] text-white text-xs font-semibold px-3.5 py-2 rounded-lg whitespace-nowrap">บันทึก & ทดสอบ</button>
+        <button type="button" id="btnSyncPending" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg whitespace-nowrap">ซิงก์คิวทั้งหมด</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" id="autoSyncToggle" checked class="accent-[#1e3a5f]">
+          <span>ซิงก์ขึ้น Google Sheets อัตโนมัติทันทีที่กดบันทึกผล (ถ้าเน็ตหลุดจะเก็บเป็นคิวรอซิงก์)</span>
+        </label>
+        <span id="gasStatusText" class="text-[11px] font-medium text-slate-500">ยังไม่ได้ตั้งค่าลิงก์ /exec</span>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white rounded-xl border border-slate-200 p-3 text-center">
+        <div class="text-xs text-slate-500">ตรวจแล้วทั้งหมด</div>
+        <div id="kpiTotal" class="text-2xl font-extrabold text-[#1e3a5f]">0</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3 text-center">
+        <div class="text-xs text-slate-500">คะแนนเฉลี่ย</div>
+        <div id="kpiAvg" class="text-2xl font-extrabold text-emerald-700">0.0</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3 text-center">
+        <div class="text-xs text-slate-500">สูงสุด</div>
+        <div id="kpiMax" class="text-2xl font-extrabold text-sky-700">0.0</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3 text-center">
+        <div class="text-xs text-slate-500">ต่ำสุด</div>
+        <div id="kpiMin" class="text-2xl font-extrabold text-amber-600">0.0</div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-slate-800">ตารางบันทึกคะแนนนักเรียน</h2>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnExportCsv" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">ส่งออก CSV (เปิดใน Excel ได้)</button>
+          <button type="button" id="btnClearResults" class="bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-semibold px-3 py-2 rounded-lg">ล้างทั้งหมด</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-xs">
+              <th class="py-2 px-2 text-left border-b border-slate-200">#</th>
+              <th class="py-2 px-2 text-left border-b border-slate-200">วิชา</th>
+              <th class="py-2 px-2 text-left border-b border-slate-200">รหัสนักเรียน</th>
+              <th class="py-2 px-2 text-center border-b border-slate-200">เลขที่</th>
+              <th class="py-2 px-2 text-center border-b border-slate-200">ถูก</th>
+              <th class="py-2 px-2 text-center border-b border-slate-200">ผิด</th>
+              <th class="py-2 px-2 text-center border-b border-slate-200">ว่าง/ซ้ำ</th>
+              <th class="py-2 px-2 text-right border-b border-slate-200">คะแนน</th>
+              <th class="py-2 px-2 text-center border-b border-slate-200">สถานะ</th>
+              <th class="py-2 px-2 text-center border-b border-slate-200">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+        </table>
+      </div>
+      <p id="resultsEmpty" class="text-center text-sm text-slate-400 py-6">ยังไม่มีรายการผลคะแนน กรุณาสแกนกระดาษคำตอบและกดบันทึกผล</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none z-50"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const CHOICES = ['ก', 'ข', 'ค', 'ง', 'จ'];
+  const DEFAULT_PHYSICS_KEY = [
+    'ข','ง','ก','ค','จ','ก','ค','ข',
+    'ง','จ','ก','ค','ข','ง','จ','ก',
+    'ค','ข','ง','จ','ก','ค','ข','ง',
+    'จ','ก','ค','ข','ง','จ','ก','ค',
+    'ข','ง','จ','ก','ค','ข','ง','จ'
+  ];
+  const DEFAULT_SCI_BASIC_KEY = [
+    'ค','ก','ง','ข','จ','ก','ข','ง',
+    'จ','ค','ก','ง','ข','ค','จ','ข',
+    'ก','จ','ง','ค','ง','ข','ก','ค',
+    'จ','ง','ค','ก','จ','ข','ก','ค',
+    'จ','ข','ง','ค','จ','ก','ข','ง'
+  ];
+  const PRESETS = {
+    physics2: {
+      subject: 'ฟิสิกส์เพิ่มเติม 2 ม.4 (ว30202)',
+      ptsPerQ: 0.5,
+      key: DEFAULT_PHYSICS_KEY
+    },
+    sci_basic: {
+      subject: 'วิทยาศาสตร์พื้นฐาน ม.6 (ว33102)',
+      ptsPerQ: 0.5,
+      key: DEFAULT_SCI_BASIC_KEY
+    }
+  };
+
+  // Calibrated exact normalized coordinates from omr_page_1.png (fiducial span 1036 x 1464)
+  const WARP_W = 1036;
+  const WARP_H = 1464;
+  const OMR_GEOM = {
+    leftXs:  [0.09701, 0.18292, 0.26931, 0.35521, 0.44112],
+    rightXs: [0.63079, 0.71670, 0.80309, 0.88900, 0.97490],
+    ansY0: 0.43238,
+    ansY19: 0.95458,
+    idXs: [0.69112, 0.73263, 0.77413, 0.81564, 0.85714],
+    seatXs: [0.93798, 0.97949],
+    idY0: 0.13832,
+    idY9: 0.34768,
+    ansSampleR: 11.2, // inner circle sampling radius in warped px
+    idSampleR: 9.5
+  };
+
+  const IS_GAS_NATIVE = (typeof google !== "undefined" && google.script && google.script.run);
+
+  // App state
+  let state = {
+    presetId: 'physics2',
+    subject: 'ฟิสิกส์เพิ่มเติม 2 ม.4 (ว30202)',
+    ptsPerQ: 0.5,
+    key: [...DEFAULT_PHYSICS_KEY],
+    threshold: 0.34,
+    gasUrl: '',
+    autoSync: true,
+    results: [],
+    currentImage: null,     // HTMLImageElement / Canvas of latest raw photo
+    corners: null,          // [{x,y} TL, TR, BR, BL] in rawCanvas pixels
+    lastGraded: null,
+    autoDetected: true,
+    stream: null
+  };
+
+  // Load saved state safely
+  try {
+    const saved = localStorage.getItem('omr_v30202_state');
+    if (saved) {
+      const p = JSON.parse(saved);
+      if (Array.isArray(p.key) && p.key.length === 40) state.key = p.key;
+      if (typeof p.presetId === 'string') state.presetId = p.presetId;
+      if (typeof p.subject === 'string' && p.subject.trim()) state.subject = p.subject;
+      if (typeof p.ptsPerQ === 'number' && p.ptsPerQ > 0) state.ptsPerQ = p.ptsPerQ;
+      if (Array.isArray(p.results)) state.results = p.results;
+      if (typeof p.gasUrl === 'string') state.gasUrl = p.gasUrl;
+      if (typeof p.autoSync === 'boolean') state.autoSync = p.autoSync;
+    }
+  } catch (e) {}
+
+  function persistState() {
+    try {
+      localStorage.setItem('omr_v30202_state', JSON.stringify({
+        presetId: state.presetId,
+        subject: state.subject,
+        ptsPerQ: state.ptsPerQ,
+        key: state.key,
+        gasUrl: state.gasUrl,
+        autoSync: state.autoSync,
+        results: state.results
+      }));
+    } catch (e) {}
+  }
+
+  // Toast helper (replaces blocked alert)
+  let toastTimer = null;
+  function showToast(msg, isError = false) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast fixed bottom-5 left-1/2 -translate-x-1/2 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-xl z-50 ' +
+      (isError ? 'bg-rose-700' : 'bg-slate-900');
+    el.style.opacity = '1';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2800);
+  }
+
+  // Tab navigation
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b === btn);
+        b.classList.toggle('text-white/90', b !== btn);
+      });
+      ['scan', 'key', 'results'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
+      });
+      if (target === 'results') renderResults();
+      if (target === 'key') renderKeyEditor();
+    });
+  });
+
+  // Update header subtitle
+  function updateHeader() {
+    const maxPts = +(40 * state.ptsPerQ).toFixed(2);
+    document.getElementById('headerSubtitle').textContent =
+      `วิชาปัจจุบัน: ${state.subject} · 40 ข้อ (ก–จ) · เต็ม ${maxPts} คะแนน`;
+    document.getElementById('navCount').textContent = state.results.length;
+    const sel = document.getElementById('scanPresetSelect');
+    if (sel) sel.value = state.presetId || 'custom';
+  }
+
+  function applyPreset(presetId, silent = false) {
+    const preset = PRESETS[presetId];
+    if (!preset) return;
+    state.presetId = presetId;
+    state.subject = preset.subject;
+    state.ptsPerQ = preset.ptsPerQ;
+    state.key = [...preset.key];
+    persistState();
+    updateHeader();
+    renderKeyEditor();
+    if (state.currentImage && state.corners) gradeCurrent();
+    if (!silent) showToast(`โหลดเฉลย ${preset.subject} เรียบร้อยแล้ว`);
+  }
+
+  document.getElementById('scanPresetSelect').addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (PRESETS[val]) {
+      applyPreset(val, false);
+    } else {
+      state.presetId = 'custom';
+      persistState();
+      updateHeader();
+      showToast('เปลี่ยนเป็นโหมดกำหนดเอง ไปแก้ไขเฉลยได้ที่แท็บ "ตั้งเฉลย"');
+    }
+  });
+
+  // Threshold slider
+  const thresholdSlider = document.getElementById('thresholdSlider');
+  const thresholdVal = document.getElementById('thresholdVal');
+  thresholdSlider.addEventListener('input', () => {
+    state.threshold = parseFloat(thresholdSlider.value);
+    thresholdVal.textContent = Math.round(state.threshold * 100) + '%';
+    if (state.currentImage && state.corners) {
+      gradeCurrent();
+    }
+  });
+
+  // Linear algebra: compute 3x3 homography mapping (src quad -> dst rect [0,0..W,H])
+  function solveLinearSystem(A, b) {
+    const n = b.length;
+    const M = A.map((row, i) => [...row, b[i]]);
+    for (let col = 0; col < n; col++) {
+      let maxRow = col;
+      for (let r = col + 1; r < n; r++) {
+        if (Math.abs(M[r][col]) > Math.abs(M[maxRow][col])) maxRow = r;
+      }
+      [M[col], M[maxRow]] = [M[maxRow], M[col]];
+      const pivot = M[col][col];
+      if (Math.abs(pivot) < 1e-12) return null;
+      for (let j = col; j <= n; j++) M[col][j] /= pivot;
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const factor = M[r][col];
+        for (let j = col; j <= n; j++) M[r][j] -= factor * M[col][j];
+      }
+    }
+    return M.map(row => row[n]);
+  }
+
+  // Inverse homography: maps destination (u,v) in warped sheet -> source (x,y) in raw photo
+  function computeHomography(dstPts, srcPts) {
+    const A = [];
+    const b = [];
+    for (let i = 0; i < 4; i++) {
+      const u = dstPts[i].x, v = dstPts[i].y;
+      const x = srcPts[i].x, y = srcPts[i].y;
+      A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]);
+      b.push(x);
+      A.push([0, 0, 0, u, v, 1, -u * y, -v * y]);
+      b.push(y);
+    }
+    const h = solveLinearSystem(A, b);
+    if (!h) return null;
+    return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+  }
+
+  // Auto-detect 4 corner solid black square fiducial markers using adaptive thresholding + quadrant search
+  function autoDetectCorners(canvas) {
+    const w = canvas.width, h = canvas.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    // Downscale for fast blob detection
+    const maxDim = 640;
+    const scale = Math.min(1, maxDim / Math.max(w, h));
+    const sw = Math.round(w * scale);
+    const sh = Math.round(h * scale);
+    const tmp = document.createElement('canvas');
+    tmp.width = sw; tmp.height = sh;
+    const tctx = tmp.getContext('2d', { willReadFrequently: true });
+    tctx.drawImage(canvas, 0, 0, sw, sh);
+    const data = tctx.getImageData(0, 0, sw, sh).data;
+
+    // Grayscale array + global luminance stats
+    const gray = new Uint8Array(sw * sh);
+    let sum = 0;
+    for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+      const g = (data[p] * 0.299 + data[p + 1] * 0.587 + data[p + 2] * 0.114) | 0;
+      gray[i] = g;
+      sum += g;
+    }
+    const mean = sum / gray.length;
+    const thresh = Math.max(55, Math.min(125, mean * 0.52));
+
+    // Binary dark map
+    const dark = new Uint8Array(sw * sh);
+    for (let i = 0; i < gray.length; i++) dark[i] = gray[i] < thresh ? 1 : 0;
+
+    // Connected components via BFS to find compact square solid black blobs
+    const visited = new Uint8Array(sw * sh);
+    const candidates = [];
+    const minArea = Math.max(20, (sw * sh) * 0.00018);
+    const maxArea = (sw * sh) * 0.0065;
+    const qx = new Int32Array(sw * sh);
+    const qy = new Int32Array(sw * sh);
+
+    for (let y = 1; y < sh - 1; y++) {
+      for (let x = 1; x < sw - 1; x++) {
+        const idx = y * sw + x;
+        if (!dark[idx] || visited[idx]) continue;
+        let head = 0, tail = 0;
+        qx[tail] = x; qy[tail] = y; tail++;
+        visited[idx] = 1;
+        let minX = x, maxX = x, minY = y, maxY = y, sx = 0, sy = 0;
+        while (head < tail) {
+          const cx = qx[head], cy = qy[head]; head++;
+          sx += cx; sy += cy;
+          if (cx < minX) minX = cx;
+          if (cx > maxX) maxX = cx;
+          if (cy < minY) minY = cy;
+          if (cy > maxY) maxY = cy;
+          const nbs = [cx - 1, cy, cx + 1, cy, cx, cy - 1, cx, cy + 1];
+          for (let k = 0; k < 8; k += 2) {
+            const nx = nbs[k], ny = nbs[k + 1];
+            if (nx >= 0 && nx < sw && ny >= 0 && ny < sh) {
+              const nIdx = ny * sw + nx;
+              if (dark[nIdx] && !visited[nIdx]) {
+                visited[nIdx] = 1;
+                qx[tail] = nx; qy[tail] = ny; tail++;
+              }
+            }
+          }
+        }
+        const area = tail;
+        if (area < minArea || area > maxArea) continue;
+        const bw = maxX - minX + 1;
+        const bh = maxY - minY + 1;
+        const aspect = bw / bh;
+        const fill = area / (bw * bh);
+        if (aspect > 0.65 && aspect < 1.5 && fill > 0.72) {
+          candidates.push({
+            x: (sx / area) / scale,
+            y: (sy / area) / scale,
+            area,
+            score: fill * (1 - Math.abs(1 - aspect))
+          });
+        }
+      }
+    }
+
+    if (candidates.length < 4) return null;
+
+    // Pick best candidate closest to each of the 4 image corners
+    const targets = [
+      { x: 0, y: 0 },
+      { x: w, y: 0 },
+      { x: w, y: h },
+      { x: 0, y: h }
+    ];
+    const picked = targets.map(t => {
+      let best = null, bestDist = Infinity;
+      for (const c of candidates) {
+        const d = Math.hypot(c.x - t.x, c.y - t.y);
+        if (d < bestDist) { bestDist = d; best = c; }
+      }
+      return best;
+    });
+
+    // Ensure 4 distinct points and reasonable quad size
+    const uniq = new Set(picked.map(p => `${Math.round(p.x)},${Math.round(p.y)}`));
+    if (uniq.size < 4) return null;
+    const spanX = Math.max(picked[1].x - picked[0].x, picked[2].x - picked[3].x);
+    const spanY = Math.max(picked[3].y - picked[0].y, picked[2].y - picked[1].y);
+    if (spanX < w * 0.35 || spanY < h * 0.35) return null;
+
+    return picked.map(p => ({ x: p.x, y: p.y }));
+  }
+
+  // Fallback default corners if auto-detect misses
+  function fallbackCorners(w, h) {
+    return [
+      { x: w * 0.065, y: h * 0.043 },
+      { x: w * 0.935, y: h * 0.043 },
+      { x: w * 0.935, y: h * 0.912 },
+      { x: w * 0.065, y: h * 0.912 }
+    ];
+  }
+
+  // Render raw canvas + draggable SVG handles
+  function renderRawOverlay() {
+    const rawCanvas = document.getElementById('rawCanvas');
+    const svg = document.getElementById('cornerOverlay');
+    const w = rawCanvas.width, h = rawCanvas.height;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const pts = state.corners;
+    const polyPts = pts.map(p => `${p.x},${p.y}`).join(' ');
+    const labels = ['TL', 'TR', 'BR', 'BL'];
+    const r = Math.max(14, Math.round(Math.min(w, h) * 0.028));
+
+    svg.innerHTML =
+      `<polygon points="${polyPts}" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="${Math.max(2, r * 0.16)}"/>` +
+      pts.map((p, i) => `
+        <g class="corner-handle" data-idx="${i}">
+          <circle cx="${p.x}" cy="${p.y}" r="${r * 1.45}" fill="transparent"/>
+          <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="rgba(245,158,11,0.35)" stroke="#f59e0b" stroke-width="${Math.max(2, r * 0.18)}"/>
+          <circle cx="${p.x}" cy="${p.y}" r="${Math.max(3, r * 0.25)}" fill="#f59e0b"/>
+          <text x="${p.x}" y="${p.y - r * 1.2}" text-anchor="middle" fill="#b45309" font-size="${Math.max(12, r * 0.85)}" font-weight="bold">${labels[i]}</text>
+        </g>
+      `).join('');
+
+    // Drag listeners
+    let activeIdx = -1;
+    function getSvgPoint(evt) {
+      const rect = svg.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: Math.max(0, Math.min(w, ((clientX - rect.left) / rect.width) * w)),
+        y: Math.max(0, Math.min(h, ((clientY - rect.top) / rect.height) * h))
+      };
+    }
+
+    svg.querySelectorAll('.corner-handle').forEach(g => {
+      const startDrag = (e) => {
+        e.preventDefault();
+        activeIdx = parseInt(g.dataset.idx, 10);
+      };
+      g.addEventListener('mousedown', startDrag);
+      g.addEventListener('touchstart', startDrag, { passive: false });
+    });
+
+    const moveDrag = (e) => {
+      if (activeIdx < 0) return;
+      e.preventDefault();
+      state.corners[activeIdx] = getSvgPoint(e);
+      state.autoDetected = false;
+      renderRawOverlay();
+    };
+    const endDrag = () => {
+      activeIdx = -1;
+    };
+
+    svg.onmousemove = moveDrag;
+    svg.ontouchmove = moveDrag;
+    window.onmouseup = endDrag;
+    window.ontouchend = endDrag;
+  }
+
+  // Perspective-warp raw image to WARP_W x WARP_H canonical canvas & grade bubbles
+  function gradeCurrent() {
+    const rawCanvas = document.getElementById('rawCanvas');
+    const warpedCanvas = document.getElementById('warpedCanvas');
+    warpedCanvas.width = WARP_W;
+    warpedCanvas.height = WARP_H;
+
+    const rctx = rawCanvas.getContext('2d', { willReadFrequently: true });
+    const srcImgData = rctx.getImageData(0, 0, rawCanvas.width, rawCanvas.height);
+    const src = srcImgData.data;
+    const sw = rawCanvas.width, sh = rawCanvas.height;
+
+    const dstQuad = [
+      { x: 0, y: 0 },
+      { x: WARP_W, y: 0 },
+      { x: WARP_W, y: WARP_H },
+      { x: 0, y: WARP_H }
+    ];
+    const H = computeHomography(dstQuad, state.corners);
+    if (!H) {
+      showToast('ไม่สามารถคำนวณมุมกระดาษได้ กรุณาลากมุมใหม่', true);
+      return;
+    }
+
+    const wctx = warpedCanvas.getContext('2d', { willReadFrequently: true });
+    const dstImgData = wctx.createImageData(WARP_W, WARP_H);
+    const dst = dstImgData.data;
+    const gray = new Uint8Array(WARP_W * WARP_H);
+
+    // Bilinear-free nearest warp (fast, crisp for OMR bubbles)
+    for (let v = 0; v < WARP_H; v++) {
+      for (let u = 0; u < WARP_W; u++) {
+        const denom = H[6] * u + H[7] * v + H[8];
+        const sx = Math.round((H[0] * u + H[1] * v + H[2]) / denom);
+        const sy = Math.round((H[3] * u + H[4] * v + H[5]) / denom);
+        const di = (v * WARP_W + u) * 4;
+        if (sx >= 0 && sx < sw && sy >= 0 && sy < sh) {
+          const si = (sy * sw + sx) * 4;
+          const r = src[si], g = src[si + 1], b = src[si + 2];
+          dst[di] = r; dst[di + 1] = g; dst[di + 2] = b; dst[di + 3] = 255;
+          gray[v * WARP_W + u] = (r * 0.299 + g * 0.587 + b * 0.114) | 0;
+        } else {
+          dst[di] = 255; dst[di + 1] = 255; dst[di + 2] = 255; dst[di + 3] = 255;
+          gray[v * WARP_W + u] = 255;
+        }
+      }
+    }
+    wctx.putImageData(dstImgData, 0, 0);
+
+    // Adaptive white reference per local region to handle shadows/uneven lighting
+    function measureBubbleDarkness(cx, cy, radius) {
+      const x0 = Math.max(0, Math.floor(cx - radius));
+      const x1 = Math.min(WARP_W - 1, Math.ceil(cx + radius));
+      const y0 = Math.max(0, Math.floor(cy - radius));
+      const y1 = Math.min(WARP_H - 1, Math.ceil(cy + radius));
+      const r2 = radius * radius;
+      let darkSum = 0, count = 0;
+
+      // Sample paper reference ring just outside the bubble (2.0r to 2.4r)
+      let bgSamples = [];
+      const outerR = Math.round(radius * 1.9);
+      for (let a = 0; a < 8; a++) {
+        const ang = (a * Math.PI) / 4;
+        const bx = Math.round(cx + Math.cos(ang) * outerR);
+        const by = Math.round(cy + Math.sin(ang) * outerR);
+        if (bx >= 0 && bx < WARP_W && by >= 0 && by < WARP_H) {
+          bgSamples.push(gray[by * WARP_W + bx]);
+        }
+      }
+      bgSamples.sort((a, b) => a - b);
+      const localBg = bgSamples.length ? bgSamples[Math.floor(bgSamples.length * 0.7)] : 225;
+      const darkCut = localBg * 0.72;
+
+      for (let y = y0; y <= y1; y++) {
+        const dy = y - cy;
+        for (let x = x0; x <= x1; x++) {
+          const dx = x - cx;
+          if (dx * dx + dy * dy <= r2) {
+            const val = gray[y * WARP_W + x];
+            if (val < darkCut) darkSum++;
+            count++;
+          }
+        }
+      }
+      return count ? darkSum / count : 0;
+    }
+
+    // Read a digit column (0-9)
+    function readDigitCol(nx) {
+      const cx = nx * WARP_W;
+      let bestD = -1, bestScore = 0, secondScore = 0;
+      for (let d = 0; d < 10; d++) {
+        const ny = OMR_GEOM.idY0 + ((OMR_GEOM.idY9 - OMR_GEOM.idY0) * d) / 9;
+        const cy = ny * WARP_H;
+        const score = measureBubbleDarkness(cx, cy, OMR_GEOM.idSampleR);
+        if (score > bestScore) {
+          secondScore = bestScore;
+          bestScore = score;
+          bestD = d;
+        } else if (score > secondScore) {
+          secondScore = score;
+        }
+      }
+      if (bestScore >= state.threshold && bestScore > secondScore * 1.15) {
+        const cy = (OMR_GEOM.idY0 + ((OMR_GEOM.idY9 - OMR_GEOM.idY0) * bestD) / 9) * WARP_H;
+        wctx.beginPath();
+        wctx.arc(cx, cy, 13, 0, Math.PI * 2);
+        wctx.strokeStyle = '#0284c7';
+        wctx.lineWidth = 3;
+        wctx.stroke();
+        return String(bestD);
+      }
+      return '';
+    }
+
+    const studentId = OMR_GEOM.idXs.map(readDigitCol).join('');
+    const seatNo = OMR_GEOM.seatXs.map(readDigitCol).join('');
+
+    // Grade all 40 questions
+    let correct = 0, wrong = 0, blank = 0;
+    const answers = [];
+
+    for (let q = 0; q < 40; q++) {
+      const isRight = q >= 20;
+      const row = isRight ? q - 20 : q;
+      const xs = isRight ? OMR_GEOM.rightXs : OMR_GEOM.leftXs;
+      const ny = OMR_GEOM.ansY0 + ((OMR_GEOM.ansY19 - OMR_GEOM.ansY0) * row) / 19;
+      const cy = ny * WARP_H;
+
+      const scores = xs.map(nx => measureBubbleDarkness(nx * WARP_W, cy, OMR_GEOM.ansSampleR));
+      const marked = [];
+      for (let c = 0; c < 5; c++) {
+        if (scores[c] >= state.threshold) marked.push(c);
+      }
+
+      const keyChoice = CHOICES.indexOf(state.key[q]);
+      let status = 'blank';
+      let chosen = '—';
+
+      if (marked.length === 1) {
+        const m = marked[0];
+        chosen = CHOICES[m];
+        if (m === keyChoice) {
+          status = 'correct';
+          correct++;
+          wctx.beginPath();
+          wctx.arc(xs[m] * WARP_W, cy, 17, 0, Math.PI * 2);
+          wctx.strokeStyle = '#16a34a';
+          wctx.lineWidth = 4;
+          wctx.stroke();
+        } else {
+          status = 'wrong';
+          wrong++;
+          wctx.beginPath();
+          wctx.arc(xs[m] * WARP_W, cy, 17, 0, Math.PI * 2);
+          wctx.strokeStyle = '#e11d48';
+          wctx.lineWidth = 4;
+          wctx.stroke();
+          // Show correct answer ring
+          if (keyChoice >= 0) {
+            wctx.beginPath();
+            wctx.arc(xs[keyChoice] * WARP_W, cy, 17, 0, Math.PI * 2);
+            wctx.strokeStyle = '#2563eb';
+            wctx.lineWidth = 3;
+            wctx.setLineDash([4, 3]);
+            wctx.stroke();
+            wctx.setLineDash([]);
+          }
+        }
+      } else {
+        blank++;
+        chosen = marked.length > 1 ? 'ซ้ำ' : 'ว่าง';
+        status = marked.length > 1 ? 'double' : 'blank';
+        if (marked.length > 1) {
+          marked.forEach(m => {
+            wctx.beginPath();
+            wctx.arc(xs[m] * WARP_W, cy, 17, 0, Math.PI * 2);
+            wctx.strokeStyle = '#d97706';
+            wctx.lineWidth = 3.5;
+            wctx.stroke();
+          });
+        }
+        if (keyChoice >= 0) {
+          wctx.beginPath();
+          wctx.arc(xs[keyChoice] * WARP_W, cy, 17, 0, Math.PI * 2);
+          wctx.strokeStyle = '#2563eb';
+          wctx.lineWidth = 2.5;
+          wctx.setLineDash([4, 3]);
+          wctx.stroke();
+          wctx.setLineDash([]);
+        }
+      }
+
+      answers.push({ q: q + 1, chosen, key: state.key[q], status });
+    }
+
+    const score = +(correct * state.ptsPerQ).toFixed(2);
+    const maxScore = +(40 * state.ptsPerQ).toFixed(2);
+
+    state.lastGraded = {
+      studentId: studentId || '',
+      seatNo: seatNo || '',
+      correct, wrong, blank, score, maxScore, answers,
+      timestamp: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+    };
+
+    document.getElementById('curStudentId').value = studentId;
+    document.getElementById('curSeatNo').value = seatNo;
+    document.getElementById('curScoreText').textContent = `${score} / ${maxScore}`;
+    document.getElementById('curCorrect').textContent = correct;
+    document.getElementById('curWrong').textContent = wrong;
+    document.getElementById('curBlank').textContent = blank;
+
+    const badge = document.getElementById('badgeDetect');
+    if (state.autoDetected) {
+      badge.textContent = 'จับมุมอัตโนมัติ';
+      badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+    } else {
+      badge.textContent = 'ปรับมุมด้วยมือ';
+      badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+    }
+
+    // Render per-item detail grid
+    document.getElementById('detailCard').classList.remove('hidden');
+    document.getElementById('detailGrid').innerHTML = answers.map(a => {
+      const cls = a.status === 'correct'
+        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+        : a.status === 'wrong'
+          ? 'bg-rose-50 border-rose-200 text-rose-800'
+          : 'bg-amber-50 border-amber-200 text-amber-800';
+      return `<div class="flex items-center justify-between px-2 py-1 rounded border ${cls}">
+        <span class="font-bold">ข้อ ${a.q}</span>
+        <span>${a.chosen} <span class="opacity-65">(${a.key})</span></span>
+      </div>`;
+    }).join('');
+  }
+
+  // Load an Image/VideoFrame into rawCanvas and process
+  function processSource(source, sourceW, sourceH, autoSave = false) {
+    const rawCanvas = document.getElementById('rawCanvas');
+    const maxW = 1100;
+    const scale = Math.min(1, maxW / Math.max(sourceW, sourceH));
+    rawCanvas.width = Math.round(sourceW * scale);
+    rawCanvas.height = Math.round(sourceH * scale);
+    const ctx = rawCanvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(source, 0, 0, rawCanvas.width, rawCanvas.height);
+    state.currentImage = rawCanvas;
+
+    const detected = autoDetectCorners(rawCanvas);
+    if (detected) {
+      state.corners = detected;
+      state.autoDetected = true;
+    } else {
+      state.corners = fallbackCorners(rawCanvas.width, rawCanvas.height);
+      state.autoDetected = false;
+      showToast('หาจุดดำ 4 มุมไม่ครบ กรุณาลากปรับมุมสีส้มทั้ง 4 มุม', true);
+    }
+
+    document.getElementById('workspaceGrid').classList.remove('hidden');
+    renderRawOverlay();
+    gradeCurrent();
+
+    if (autoSave && state.autoDetected && state.lastGraded) {
+      saveCurrentResult(true);
+    }
+  }
+
+  // Reprocess button
+  document.getElementById('btnReprocess').addEventListener('click', () => {
+    if (!state.currentImage) return;
+    gradeCurrent();
+    showToast('ประมวลผลคำตอบใหม่เรียบร้อยแล้ว');
+  });
+
+  function getPendingCount() {
+    return state.results.filter(r => !r.synced).length;
+  }
+
+  function updateSyncUI() {
+    const urlInput = document.getElementById('gasUrlInput');
+    const toggle = document.getElementById('autoSyncToggle');
+    const dot = document.getElementById('syncDot');
+    const statusText = document.getElementById('gasStatusText');
+    const pendingBadge = document.getElementById('pendingBadge');
+    if (urlInput && document.activeElement !== urlInput) urlInput.value = state.gasUrl || '';
+    if (toggle) toggle.checked = !!state.autoSync;
+    const pending = getPendingCount();
+    if (pendingBadge) {
+      pendingBadge.textContent = pending > 0 ? `รอซิงก์ ${pending} รายการ` : 'ซิงก์ครบแล้ว';
+      pendingBadge.className = pending > 0
+        ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800'
+        : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+    }
+    const urlRow = document.getElementById('gasUrlRow');
+    if (IS_GAS_NATIVE && urlRow) {
+      urlInput.classList.add('hidden');
+      document.getElementById('btnSaveGasUrl').classList.add('hidden');
+    }
+    if (dot && statusText) {
+      if (IS_GAS_NATIVE) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block';
+        statusText.textContent = 'เชื่อมต่อ Google Sheets อัตโนมัติแล้ว (ไม่ต้องใส่ลิงก์)';
+      } else if (state.gasUrl && state.gasUrl.startsWith('https://')) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block';
+        statusText.textContent = 'เชื่อมต่อลิงก์แล้ว (พร้อมซิงก์)';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 inline-block';
+        statusText.textContent = 'ยังไม่ได้ตั้งค่าลิงก์ Web App';
+      }
+    }
+  }
+
+  async function syncRecordsToSheets(records, silent = false) {
+    if (!records.length) {
+      if (!silent) showToast('ไม่มีรายการรอซิงก์แล้ว');
+      return true;
+    }
+    if (IS_GAS_NATIVE) {
+      return new Promise((resolve) => {
+        google.script.run
+          .withSuccessHandler((json) => {
+            if (!json || json.ok === false) {
+              if (!silent) showToast('บันทึกไม่สำเร็จ: ' + (json && json.error ? json.error : 'ไม่ทราบสาเหตุ'), true);
+              resolve(false);
+              return;
+            }
+            const syncedIds = new Set(records.map(r => r.id));
+            state.results.forEach(r => { if (syncedIds.has(r.id)) r.synced = true; });
+            persistState();
+            updateSyncUI();
+            if (!document.getElementById('tab-results').classList.contains('hidden')) renderResults();
+            if (!silent) showToast(json.message || `บันทึกขึ้น Google Sheets สำเร็จ ${records.length} รายการ`);
+            resolve(true);
+          })
+          .withFailureHandler((err) => {
+            if (!silent) showToast('ซิงก์ไม่สำเร็จ (เน็ตหลุดชั่วคราว) — เก็บไว้ในคิวรอซิงก์แล้ว', true);
+            updateSyncUI();
+            resolve(false);
+          })
+          .saveOmrResults({ items: records });
+      });
+    }
+    if (!state.gasUrl || !state.gasUrl.startsWith('https://')) {
+      if (!silent) showToast('กรุณาวางลิงก์ Web App ในแท็บผลคะแนนก่อนซิงก์', true);
+      return false;
+    }
+    try {
+      const resp = await fetch(state.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ items: records })
+      });
+      const text = await resp.text();
+      let json = null;
+      try { json = JSON.parse(text); } catch (e) {}
+      if (!resp.ok || (json && json.ok === false)) {
+        throw new Error(json && json.error ? json.error : 'เซิร์ฟเวอร์ตอบกลับผิดพลาด');
+      }
+      const syncedIds = new Set(records.map(r => r.id));
+      state.results.forEach(r => { if (syncedIds.has(r.id)) r.synced = true; });
+      persistState();
+      updateSyncUI();
+      if (!document.getElementById('tab-results').classList.contains('hidden')) renderResults();
+      if (!silent) showToast(json && json.message ? json.message : `ซิงก์ขึ้น Google Sheets สำเร็จ ${records.length} รายการ`);
+      return true;
+    } catch (err) {
+      if (!silent) showToast('ซิงก์ไม่สำเร็จ (เน็ตหลุดหรือสิทธิ์ไม่ถูกต้อง) — เก็บไว้ในคิวรอซิงก์แล้ว', true);
+      updateSyncUI();
+      return false;
+    }
+  }
+
+  // Save result to ledger (+ auto-sync if enabled)
+  function saveCurrentResult(silent = false) {
+    if (!state.lastGraded) return;
+    const sid = document.getElementById('curStudentId').value.trim() || 'ไม่ระบุ';
+    const sno = document.getElementById('curSeatNo').value.trim() || '-';
+    const record = {
+      id: Date.now() + Math.random(),
+      subject: state.subject,
+      studentId: sid,
+      seatNo: sno,
+      correct: state.lastGraded.correct,
+      wrong: state.lastGraded.wrong,
+      blank: state.lastGraded.blank,
+      score: state.lastGraded.score,
+      maxScore: state.lastGraded.maxScore,
+      answers: state.lastGraded.answers.map(a => a.chosen),
+      scannedAt: new Date().toLocaleString('th-TH'),
+      time: state.lastGraded.timestamp,
+      synced: false
+    };
+    state.results.push(record);
+    persistState();
+    updateHeader();
+    updateSyncUI();
+    if (!silent) showToast(`บันทึกคะแนน ${sid} (${state.lastGraded.score} คะแนน) ลงเครื่องแล้ว`);
+    if (state.autoSync && (IS_GAS_NATIVE || (state.gasUrl && state.gasUrl.startsWith('https://')))) {
+      syncRecordsToSheets([record], silent);
+    }
+  }
+
+  document.getElementById('btnSaveResult').addEventListener('click', () => saveCurrentResult(false));
+
+  // Mobile camera native capture
+  document.getElementById('mobileCamInput').addEventListener('change', (e) => {
+    const file = (e.target.files || [])[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        processSource(img, img.naturalWidth, img.naturalHeight, false);
+        showToast('ถ่ายภาพและตรวจเสร็จแล้ว ตรวจสอบรหัส/คะแนนแล้วกดบันทึก');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  // File upload (single or batch)
+  document.getElementById('fileInput').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const isBatch = files.length > 1;
+    let processed = 0;
+
+    for (const file of files) {
+      await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            processSource(img, img.naturalWidth, img.naturalHeight, isBatch);
+            processed++;
+            resolve();
+          };
+          img.onerror = () => resolve();
+          img.src = reader.result;
+        };
+        reader.onerror = () => resolve();
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (isBatch) {
+      showToast(`ตรวจและบันทึกอัตโนมัติ ${processed} ใบแล้ว ดูได้ที่แท็บผลคะแนน`);
+    } else {
+      showToast('ตรวจเสร็จแล้ว ตรวจสอบรหัส/คะแนนแล้วกดบันทึกได้เลย');
+    }
+    e.target.value = '';
+  });
+
+  // Camera controls
+  const btnStartCam = document.getElementById('btnStartCam');
+  const btnStopCam = document.getElementById('btnStopCam');
+  const cameraBox = document.getElementById('cameraBox');
+  const video = document.getElementById('video');
+
+  function stopCamera() {
+    if (state.stream) {
+      state.stream.getTracks().forEach(t => t.stop());
+      state.stream = null;
+    }
+    video.srcObject = null;
+    cameraBox.classList.add('hidden');
+    btnStopCam.classList.add('hidden');
+    btnStartCam.classList.remove('hidden');
+  }
+
+  btnStartCam.addEventListener('click', async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('อุปกรณ์นี้ไม่รองรับการเปิดกล้องผ่านเบราว์เซอร์ กรุณาใช้วิธีอัปโหลดรูปภาพ', true);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false
+      });
+      state.stream = stream;
+      video.srcObject = stream;
+      cameraBox.classList.remove('hidden');
+      btnStopCam.classList.remove('hidden');
+      btnStartCam.classList.add('hidden');
+      showToast('เปิดกล้องแล้ว เล็งจุดดำ 4 มุมให้อยู่ในกรอบแล้วกดถ่ายภาพ');
+    } catch (err) {
+      showToast('ไม่สามารถเปิดกล้องได้ (อาจไม่ได้อนุญาตสิทธิ์กล้อง) กรุณาอัปโหลดรูปแทน', true);
+    }
+  });
+
+  btnStopCam.addEventListener('click', stopCamera);
+
+  document.getElementById('btnCapture').addEventListener('click', () => {
+    if (!video.videoWidth || !video.videoHeight) return;
+    processSource(video, video.videoWidth, video.videoHeight, false);
+    showToast('ถ่ายภาพและตรวจคำตอบเรียบร้อยแล้ว');
+  });
+
+  // TAB 2: Key Editor
+  function renderKeyEditor() {
+    document.getElementById('subjectInput').value = state.subject;
+    document.getElementById('ptsInput').value = state.ptsPerQ;
+    const counts = { 'ก': 0, 'ข': 0, 'ค': 0, 'ง': 0, 'จ': 0 };
+    state.key.forEach(k => { if (counts[k] !== undefined) counts[k]++; });
+    document.getElementById('keySummary').textContent =
+      `สัดส่วนเฉลย: ก=${counts['ก']} · ข=${counts['ข']} · ค=${counts['ค']} · ง=${counts['ง']} · จ=${counts['จ']} (รวม 40 ข้อ เต็ม ${+(40 * state.ptsPerQ).toFixed(2)} คะแนน)`;
+
+    const grid = document.getElementById('keyGrid');
+    grid.innerHTML = '';
+    for (let block = 0; block < 4; block++) {
+      const card = document.createElement('div');
+      card.className = 'bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-1.5';
+      const title = document.createElement('div');
+      title.className = 'text-xs font-bold text-[#1e3a5f] pb-1 border-b border-slate-200';
+      title.textContent = `ข้อ ${block * 10 + 1}–${(block + 1) * 10}`;
+      card.appendChild(title);
+
+      for (let i = 0; i < 10; i++) {
+        const q = block * 10 + i;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-1';
+        const num = document.createElement('span');
+        num.className = 'text-xs font-bold w-6 text-slate-700';
+        num.textContent = `${q + 1}.`;
+        row.appendChild(num);
+
+        const group = document.createElement('div');
+        group.className = 'flex items-center gap-1';
+        CHOICES.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = c;
+          btn.className = 'choice-pill w-7 h-7 rounded-full border border-slate-300 text-xs flex items-center justify-center bg-white hover:bg-slate-100' +
+            (state.key[q] === c ? ' selected' : '');
+          btn.addEventListener('click', () => {
+            state.key[q] = c;
+            state.presetId = 'custom';
+            updateHeader();
+            renderKeyEditor();
+          });
+          group.appendChild(btn);
+        });
+        row.appendChild(group);
+        card.appendChild(row);
+      }
+      grid.appendChild(card);
+    }
+  }
+
+  document.getElementById('btnSaveKey').addEventListener('click', () => {
+    const subj = document.getElementById('subjectInput').value.trim() || 'ข้อสอบปรนัย 40 ข้อ';
+    const pts = parseFloat(document.getElementById('ptsInput').value);
+    state.subject = subj;
+    state.ptsPerQ = pts > 0 ? pts : 0.5;
+    if (subj !== PRESETS.physics2.subject && subj !== PRESETS.sci_basic.subject) {
+      state.presetId = 'custom';
+    }
+    persistState();
+    updateHeader();
+    if (state.currentImage && state.corners) gradeCurrent();
+    showToast('บันทึกเฉลยและการตั้งค่าวิชาเรียบร้อยแล้ว');
+  });
+
+  document.getElementById('btnResetPhysicsKey').addEventListener('click', () => applyPreset('physics2', false));
+  document.getElementById('btnLoadSciKey').addEventListener('click', () => applyPreset('sci_basic', false));
+
+  document.getElementById('btnApplyPaste').addEventListener('click', () => {
+    const raw = document.getElementById('pasteKeyInput').value.replace(/\s+/g, '');
+    const valid = Array.from(raw).filter(ch => CHOICES.includes(ch));
+    if (valid.length !== 40) {
+      showToast(`กรุณาวางตัวอักษร ก–จ ให้ครบ 40 ข้อ (ตอนนี้พบ ${valid.length} ตัว)`, true);
+      return;
+    }
+    state.key = valid;
+    state.presetId = 'custom';
+    persistState();
+    updateHeader();
+    renderKeyEditor();
+    if (state.currentImage && state.corners) gradeCurrent();
+    showToast('นำเข้าเฉลยครบ 40 ข้อเรียบร้อยแล้ว');
+  });
+
+  // TAB 3: Results Ledger & CSV Export
+  function renderResults() {
+    const tbody = document.getElementById('resultsTbody');
+    const empty = document.getElementById('resultsEmpty');
+    tbody.innerHTML = '';
+
+    const n = state.results.length;
+    document.getElementById('kpiTotal').textContent = n;
+    if (n === 0) {
+      document.getElementById('kpiAvg').textContent = '0.0';
+      document.getElementById('kpiMax').textContent = '0.0';
+      document.getElementById('kpiMin').textContent = '0.0';
+      empty.classList.remove('hidden');
+      return;
+    }
+    empty.classList.add('hidden');
+    const scores = state.results.map(r => r.score);
+    const avg = scores.reduce((a, b) => a + b, 0) / n;
+    document.getElementById('kpiAvg').textContent = avg.toFixed(2);
+    document.getElementById('kpiMax').textContent = Math.max(...scores).toFixed(2);
+    document.getElementById('kpiMin').textContent = Math.min(...scores).toFixed(2);
+    updateSyncUI();
+
+    state.results.forEach((r, idx) => {
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-slate-50';
+      tr.innerHTML = `
+        <td class="py-2 px-2 text-slate-500">${idx + 1}</td>
+        <td class="py-2 px-2 text-xs text-slate-600 max-w-[160px] truncate">${r.subject || state.subject}</td>
+        <td class="py-2 px-2 font-mono font-semibold">${r.studentId}</td>
+        <td class="py-2 px-2 text-center">${r.seatNo}</td>
+        <td class="py-2 px-2 text-center text-emerald-700 font-semibold">${r.correct}</td>
+        <td class="py-2 px-2 text-center text-rose-700">${r.wrong}</td>
+        <td class="py-2 px-2 text-center text-amber-700">${r.blank}</td>
+        <td class="py-2 px-2 text-right font-bold text-[#1e3a5f]">${r.score} / ${r.maxScore}</td>
+        <td class="py-2 px-2 text-center whitespace-nowrap">
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${r.synced ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${r.synced ? 'ซิงก์แล้ว' : 'รอซิงก์'}</span>
+        </td>
+        <td class="py-2 px-2 text-center">
+          <button type="button" data-del="${idx}" class="text-rose-600 hover:underline text-xs font-semibold">ลบ</button>
+        </td>`;
+      tr.querySelector('button[data-del]').addEventListener('click', () => {
+        state.results.splice(idx, 1);
+        persistState();
+        updateHeader();
+        renderResults();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  let confirmClearTimer = null;
+  const btnClearResults = document.getElementById('btnClearResults');
+  btnClearResults.addEventListener('click', () => {
+    if (!state.results.length) return;
+    if (btnClearResults.dataset.armed === '1') {
+      state.results = [];
+      persistState();
+      updateHeader();
+      renderResults();
+      btnClearResults.dataset.armed = '0';
+      btnClearResults.textContent = 'ล้างทั้งหมด';
+      showToast('ล้างผลคะแนนทั้งหมดแล้ว');
+    } else {
+      btnClearResults.dataset.armed = '1';
+      btnClearResults.textContent = 'กดอีกครั้งเพื่อยืนยัน';
+      if (confirmClearTimer) clearTimeout(confirmClearTimer);
+      confirmClearTimer = setTimeout(() => {
+        btnClearResults.dataset.armed = '0';
+        btnClearResults.textContent = 'ล้างทั้งหมด';
+      }, 3500);
+    }
+  });
+
+  document.getElementById('btnExportCsv').addEventListener('click', () => {
+    if (!state.results.length) {
+      showToast('ยังไม่มีผลคะแนนสำหรับส่งออก', true);
+      return;
+    }
+    const header = ['ลำดับ', 'วิชา', 'รหัสนักเรียน', 'เลขที่', 'ตอบถูก', 'ตอบผิด', 'ว่าง/ฝนซ้ำ', 'คะแนนที่ได้', 'คะแนนเต็ม', 'เวลา'];
+    const rows = state.results.map((r, i) => [
+      i + 1, `"${r.subject || state.subject}"`, `"${r.studentId}"`, `"${r.seatNo}"`, r.correct, r.wrong, r.blank, r.score, r.maxScore, `"${r.time || ''}"`
+    ]);
+    const csv = '\uFEFF' + [header.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `คะแนน_${state.subject.replace(/[^\wก-๙]+/g, '_')}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('ส่งออกไฟล์ CSV สำเร็จแล้ว');
+  });
+
+  document.getElementById('autoSyncToggle').addEventListener('change', (e) => {
+    state.autoSync = !!e.target.checked;
+    persistState();
+  });
+
+  document.getElementById('btnSaveGasUrl').addEventListener('click', async () => {
+    const val = document.getElementById('gasUrlInput').value.trim();
+    if (!val) {
+      state.gasUrl = '';
+      persistState();
+      updateSyncUI();
+      showToast('ล้างลิงก์ Google Apps Script แล้ว');
+      return;
+    }
+    if (!val.startsWith('https://')) {
+      showToast('กรุณาวางลิงก์ที่ขึ้นต้นด้วย https:// (ลงท้ายด้วย /exec)', true);
+      return;
+    }
+    state.gasUrl = val;
+    persistState();
+    updateSyncUI();
+    try {
+      const resp = await fetch(val);
+      const data = await resp.json();
+      if (data && data.ok) {
+        showToast('เชื่อมต่อ Google Sheets สำเร็จ พร้อมใช้งานแล้ว!');
+      } else {
+        showToast('บันทึกลิงก์แล้ว แต่การทดสอบไม่คืนค่า ok กรุณาตรวจการ Deploy', true);
+      }
+    } catch (e) {
+      showToast('บันทึกลิงก์แล้ว แต่เชื่อมต่อทดสอบไม่ได้ (ตรวจอินเทอร์เน็ตหรือตั้งสิทธิ์เป็น ทุกคน/Anyone)', true);
+    }
+  });
+
+  document.getElementById('btnSyncPending').addEventListener('click', () => {
+    const pending = state.results.filter(r => !r.synced);
+    syncRecordsToSheets(pending, false);
+  });
+
+  // Splash screen auto-dismiss (tap anywhere to skip)
+  const splashEl = document.getElementById('splashScreen');
+  if (splashEl) {
+    let splashClosed = false;
+    const closeSplash = () => {
+      if (splashClosed) return;
+      splashClosed = true;
+      splashEl.classList.add('splash-hide');
+      setTimeout(() => splashEl.remove(), 480);
+    };
+    splashEl.addEventListener('click', closeSplash);
+    setTimeout(closeSplash, 1750);
+  }
+
+  // Init
+  updateHeader();
+  renderKeyEditor();
+  updateSyncUI();
+})();
+</script>
+</body>
+</html>

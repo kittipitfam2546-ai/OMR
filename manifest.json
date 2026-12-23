@@ -1,0 +1,17 @@
+{
+  "name": "OMR Scanner — ตรวจกระดาษคำตอบหลายวิชา",
+  "short_name": "OMR Scanner",
+  "description": "เว็บแอปสแกนตรวจกระดาษคำตอบ OMR 40 ข้อ 5 ตัวเลือก (ก–จ) ทำงานแบบออฟไลน์ได้",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#1e3a5f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

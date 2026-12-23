@@ -1,132 +1,2683 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#1e3a5f" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>OMR Scanner Pro</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <style>
-    :root {
-      /* ปรับค่านี้เป็น 24px - 28px หากเปิดใช้งานแล้วพบแถบแจ้งเตือนของ Google Apps Script ด้านบน */
-      --gas-banner-height: 0px;
-      --bg-color: #1e3a5f;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1e3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>OMR Scanner Pro — สแกนตรวจ พิมพ์ A4/A5 ตัดครึ่ง และวิเคราะห์ข้อสอบ</title>
+<style>
+  :root{
+    --navy:#1e3a5f;--navy-dark:#0f243d;--bg:#f1f5f9;--card:#ffffff;--card-soft:#f8fafc;
+    --border:#e2e8f0;--border-strong:#cbd5e1;--text:#0f172a;--muted:#64748b;
+    --emerald:#059669;--emerald-bg:#ecfdf5;--sky:#0284c7;--sky-bg:#eff6ff;
+    --amber:#d97706;--amber-bg:#fffbeb;--rose:#e11d48;--rose-bg:#fff1f2;
+    --indigo:#4338ca;--indigo-bg:#eef2ff;--radius:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;
+    font-family:'Noto Sans Thai','Sarabun','Leelawadee UI','Tahoma',-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--bg);color:var(--text);font-size:14.5px;line-height:1.45;padding-bottom:28px;
+  }
+  /* ===== Original Navy Splash Screen ===== */
+  #splash{
+    position:fixed;inset:0;z-index:9999;
+    background:linear-gradient(155deg,#1e3a5f 0%,#0f243d 100%);
+    color:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    transition:opacity .45s ease,visibility .45s ease;
+  }
+  #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .sp-icon{
+    width:96px;height:96px;border-radius:26px;
+    background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.2);
+    display:grid;place-items:center;position:relative;overflow:hidden;
+    box-shadow:0 16px 36px rgba(0,0,0,0.28);
+    animation:spPop .6s cubic-bezier(.22,1,.36,1);
+  }
+  .sp-beam{
+    position:absolute;left:10px;right:10px;height:3px;border-radius:99px;
+    background:linear-gradient(90deg,transparent,#34d399,#fbbf24,transparent);
+    box-shadow:0 0 12px rgba(52,211,153,.85);
+    animation:spScan 1.15s ease-in-out infinite;
+  }
+  @keyframes spPop{0%{transform:scale(.68);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes spScan{0%,100%{top:14px}50%{top:78px}}
+  .sp-title{font-size:1.45rem;font-weight:700;letter-spacing:.2px}
+  .sp-sub{font-size:.86rem;color:rgba(255,255,255,0.78)}
+  .sp-bar{width:158px;height:4px;border-radius:999px;background:rgba(255,255,255,0.18);overflow:hidden;margin-top:2px}
+  .sp-bar-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#34d399,#fbbf24);animation:loadBar 1.05s cubic-bezier(0.4,0,0.2,1) forwards}
+  @keyframes loadBar{to{width:100%}}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+  /* ===== Original Navy Topbar + Integrated Pill Tabs ===== */
+  header.topbar{
+    position:sticky;top:0;z-index:50;
+    background:var(--navy);color:#ffffff;
+    box-shadow:0 4px 12px rgba(15,23,42,0.15);
+    padding:10px 16px;
+  }
+  .topbar-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-icon{
+    width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.14);
+    border:1px solid rgba(255,255,255,0.2);display:grid;place-items:center;color:#ffffff;flex-shrink:0;
+  }
+  .brand-text{display:flex;flex-direction:column;line-height:1.15}
+  .brand-text strong{font-size:1rem;font-weight:700;display:flex;align-items:center;gap:6px}
+  .brand-text span{font-size:.72rem;color:rgba(255,255,255,0.75)}
+  .brand-badge{font-size:.63rem;padding:1.5px 6px;border-radius:999px;background:#fbbf24;color:#0f172a;font-weight:800;letter-spacing:.3px}
+  .pill{font-size:.74rem;padding:4px 10px;border-radius:999px;background:#f1f5f9;border:1px solid var(--border-strong);color:#334155;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+  header.topbar .pill{background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.2);color:#ffffff}
+  .pill.ok{color:#065f46;border-color:#a7f3d0;background:var(--emerald-bg)}
+  header.topbar .pill.ok{color:#d1fae5;border-color:rgba(52,211,153,.45);background:rgba(5,150,105,.32)}
+  .pill.warn{color:#92400e;border-color:#fde68a;background:var(--amber-bg)}
+  header.topbar .pill.warn{color:#fef3c7;border-color:rgba(251,191,36,.5);background:rgba(217,119,6,.36)}
+  .pill.info{color:#075985;border-color:#bae6fd;background:var(--sky-bg)}
 
-    html,
-    body {
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: var(--bg-color);
-      font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Noto Sans Thai", sans-serif;
+  /* Top Pill Navigation */
+  nav.bottom{
+    display:flex;flex-wrap:wrap;gap:4px;
+    background:rgba(255,255,255,0.12);padding:4px;border-radius:12px;
+  }
+  nav.bottom button{
+    appearance:none;border:none;background:transparent;color:rgba(255,255,255,0.9);
+    border-radius:9px;padding:7px 12px;font:inherit;font-size:.83rem;font-weight:600;
+    cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s,color .15s;
+  }
+  nav.bottom button:hover{background:rgba(255,255,255,0.1)}
+  nav.bottom button.active{background:#ffffff;color:var(--navy);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,0.14)}
+  nav.bottom button svg{width:15px;height:15px;flex-shrink:0}
+  @media(max-width:760px){
+    body{padding-bottom:78px}
+    nav.bottom{
+      position:fixed;left:0;right:0;bottom:0;z-index:60;border-radius:0;
+      background:#ffffff;border-top:1px solid var(--border);
+      display:grid;grid-template-columns:repeat(4,1fr);
+      padding:6px 6px max(6px,env(safe-area-inset-bottom));
+      box-shadow:0 -4px 16px rgba(15,23,42,0.08);
     }
+    nav.bottom button{flex-direction:column;gap:2px;color:#64748b;font-size:.73rem;padding:6px 4px;border-radius:10px}
+    nav.bottom button.active{background:#eff6ff;color:var(--navy);box-shadow:none}
+    nav.bottom button svg{width:18px;height:18px}
+  }
 
-    .app-shell {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100dvh;
-      padding-top: env(safe-area-inset-top, 0px);
-      overflow: hidden;
-      background-color: var(--bg-color);
-    }
+  /* ===== Cards, Grids, Controls ===== */
+  main{max-width:1080px;margin:0 auto;padding:14px}
+  .tab-panel{display:none}.tab-panel.active{display:block}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(15,23,42,0.04);
+  }
+  .card h3{margin:0 0 12px;font-size:1rem;font-weight:700;color:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .card h3 .h-title{display:inline-flex;align-items:center;gap:7px}
+  .sub-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .sub-tab{
+    padding:7px 14px;border-radius:999px;font-size:.82rem;font-weight:600;
+    background:#ffffff;border:1px solid var(--border-strong);color:#334155;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;font-family:inherit;transition:.15s;
+  }
+  .sub-tab.active{background:var(--navy);color:#ffffff;border-color:var(--navy)}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  @media(max-width:740px){.grid2,.grid3,.grid4{grid-template-columns:1fr 1fr}}
+  @media(max-width:480px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+  label.fld{display:block;font-size:.78rem;color:#475569;font-weight:600;margin-bottom:4px}
+  label.chk{
+    display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:#1e293b;cursor:pointer;
+    background:var(--card-soft);border:1px solid var(--border-strong);border-radius:10px;padding:6px 10px;font-weight:500;
+  }
+  label.chk input{accent-color:var(--navy);width:15px;height:15px;margin:0}
+  input[type=text],input[type=number],input[type=url],select,textarea{
+    width:100%;background:#ffffff;color:var(--text);border:1px solid var(--border-strong);
+    border-radius:10px;padding:8px 10px;font:inherit;font-size:.88rem;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(30,58,95,0.1)}
+  input[type=range]{accent-color:var(--navy)}
 
-    #gas-frame {
-      display: block;
-      width: 100%;
-      height: calc(100% + var(--gas-banner-height));
-      margin-top: calc(var(--gas-banner-height) * -1);
-      border: 0;
-      background-color: #f1f5f9;
-    }
+  /* Buttons */
+  .btn-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;align-items:center}
+  button,.btn{
+    appearance:none;border:1px solid var(--border-strong);border-radius:10px;padding:8px 13px;
+    font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    background:#f1f5f9;color:#1e293b;transition:opacity .15s,background .15s,transform .08s;
+  }
+  button:hover,.btn:hover{opacity:.92}
+  button:active,.btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--navy);color:#ffffff;border-color:var(--navy)}
+  .btn-green{background:var(--emerald);color:#ffffff;border-color:var(--emerald)}
+  .btn-sky{background:var(--sky);color:#ffffff;border-color:var(--sky)}
+  .btn-red{background:#ffe4e6;color:#9f1239;border-color:#fecdd3}
+  .btn-amber{background:#fef3c7;color:#92400e;border-color:#fde68a}
+  .btn-indigo{background:#e0e7ff;color:#312e81;border-color:#c7d2fe}
+  .btn-sm{padding:5.5px 10px;font-size:.79rem;border-radius:8px}
+  .preset-btn,.mode-btn,.set-tab{background:#f8fafc;color:#334155;border:1px solid var(--border-strong)}
+  .preset-btn.active,.mode-btn.active,.set-tab.active{background:var(--navy);color:#ffffff;border-color:var(--navy)}
+  .mode-btn.key-mode.active{background:#d97706;color:#ffffff;border-color:#d97706}
+  .ic-inline{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+  .ic-inline.ok{color:var(--emerald)}
+  .ic-inline.warn{color:var(--amber)}
 
-    #loader {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      background: linear-gradient(155deg, #1e3a5f 0%, #0f243d 100%);
-      color: #ffffff;
-      transition: opacity 0.4s ease, visibility 0.4s ease;
-    }
+  /* Scanner Area */
+  .cam-wrap{
+    position:relative;background:#0f172a;border-radius:12px;overflow:hidden;
+    border:1px solid var(--border-strong);min-height:220px;display:flex;align-items:center;justify-content:center;
+  }
+  video,#previewCanvas{width:100%;max-height:60vh;object-fit:contain;display:block}
+  .cam-guide{position:absolute;inset:7%;border:2px dashed rgba(255,255,255,.72);border-radius:12px;pointer-events:none;display:none}
+  .cam-guide.locked{border-color:#34d399;border-style:solid;box-shadow:inset 0 0 26px rgba(52,211,153,.24)}
+  .cam-hud{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(15,36,61,.88);color:#fff;border:1px solid rgba(255,255,255,.22);padding:4px 13px;border-radius:999px;font-size:.78rem;display:none;white-space:nowrap}
 
-    #loader.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+  /* Stat Boxes */
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .stat-row.g5{grid-template-columns:repeat(5,1fr)}
+  @media(max-width:560px){.stat-row.g5{grid-template-columns:repeat(2,1fr)}}
+  .stat-box{background:var(--card-soft);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center}
+  .stat-box b{display:block;font-size:1.18rem;line-height:1.25;color:var(--navy)}
+  .stat-box span{font-size:.72rem;color:var(--muted);font-weight:500}
 
-    .spinner {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: 3.5px solid rgba(255, 255, 255, 0.22);
-      border-top-color: #34d399;
-      animation: spin 0.85s linear infinite;
-    }
+  /* Review & Key Grids */
+  .review-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px;max-height:260px;overflow:auto}
+  .rev-item{background:var(--card-soft);border:1px solid var(--border-strong);border-radius:9px;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:.79rem}
+  .rev-item.warn{border-color:#f59e0b;background:#fffbeb}
+  .rev-item.ok{border-color:#34d399;background:#ecfdf5}
+  .rev-item.bad{border-color:#fb7185;background:#fff1f2}
+  .rev-item select{padding:2px 4px;font-size:.78rem;width:58px}
 
-    .loader-text {
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: 0.2px;
-      color: rgba(255, 255, 255, 0.92);
-    }
+  .key-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(244px,1fr));gap:7px;max-height:56vh;overflow:auto;padding-right:2px}
+  .key-item{display:flex;align-items:center;justify-content:space-between;background:var(--card-soft);border:1px solid var(--border);border-radius:10px;padding:6px 8px;gap:4px}
+  .key-num{font-size:.8rem;color:var(--navy);min-width:22px;font-weight:700}
+  .ch-btn{padding:3px 6.5px;border-radius:6px;font-size:.76rem;background:#ffffff;border:1px solid var(--border-strong);color:#334155;min-width:25px}
+  .ch-btn.on{background:var(--navy);color:#ffffff;border-color:var(--navy);font-weight:700}
+  .ch-btn.free.on{background:#d97706;color:#ffffff;border-color:#d97706}
+  .key-pts{width:48px!important;padding:3px 4px!important;font-size:.75rem!important;text-align:center}
 
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-  </style>
+  /* Sheet Preview Stage */
+  .sheet-stage{background:#cbd5e1;border-radius:12px;padding:16px;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:16px}
+  .sheet-page{width:100%;max-width:760px;background:#fff;box-shadow:0 12px 32px rgba(15,23,42,0.22);line-height:0;border-radius:4px;overflow:hidden}
+  .sheet-page svg{width:100%;height:auto;display:block}
+
+  /* Tables */
+  .tbl-wrap{overflow:auto;max-height:54vh;border:1px solid var(--border);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:.83rem}
+  th,td{padding:8px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+  th{background:#f8fafc;position:sticky;top:0;color:var(--navy);font-weight:700;z-index:2;border-bottom:2px solid var(--border-strong)}
+  tbody tr:hover{background:#f8fafc}
+  .tag{font-size:.71rem;padding:2px 8px;border-radius:999px;font-weight:600}
+  .tag-ok{background:var(--emerald-bg);color:#065f46;border:1px solid #a7f3d0}
+  .tag-warn{background:var(--amber-bg);color:#92400e;border:1px solid #fde68a}
+  .tag-bad{background:var(--rose-bg);color:#9f1239;border:1px solid #fecdd3}
+
+  /* Modal */
+  .modal-bg{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:14px}
+  .modal-bg.show{display:flex}
+  .modal-card{background:#ffffff;color:var(--text);border:1px solid var(--border);border-radius:16px;padding:18px;max-width:480px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 20px 50px rgba(15,23,42,0.22)}
+
+  /* Toast */
+  #toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(18px);
+    background:var(--navy-dark);color:#ffffff;padding:10px 18px;border-radius:999px;
+    font-size:.84rem;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:999;
+    max-width:92vw;text-align:center;box-shadow:0 10px 26px rgba(15,23,42,0.28);
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.err{background:#9f1239}
+  @media(max-width:760px){#toast{bottom:84px}}
+
+  /* Banners */
+  .banner{border-radius:10px;padding:9px 12px;font-size:.84rem;margin-top:8px;border:1px solid var(--border-strong);background:var(--card-soft);color:#1e293b}
+  .banner.warn{border-color:#fde68a;background:var(--amber-bg);color:#92400e}
+  .banner.ok{border-color:#a7f3d0;background:var(--emerald-bg);color:#065f46}
+
+  /* Histogram dark text fix on light theme */
+  #histWrap svg{background:#f8fafc!important;border-color:#e2e8f0!important}
+  #histWrap svg text[fill="#f1f5f9"]{fill:#0f172a!important}
+  #histWrap svg text[fill="#94a3b8"]{fill:#475569!important}
+
+  /* Print */
+  @media print{
+    body{background:#fff;margin:0;padding:0}
+    #splash,header.topbar,nav.bottom,#toast,.no-print,.modal-bg{display:none!important}
+    main{max-width:none;padding:0;margin:0}
+    .tab-panel{display:none!important}
+    #tab-sheet{display:block!important}
+    #tab-sheet .card{border:none;background:none;padding:0;margin:0;box-shadow:none}
+    .sheet-stage{background:none;padding:0;margin:0;display:block;gap:0}
+    .sheet-page{max-width:none!important;width:100%;box-shadow:none;border-radius:0;page-break-after:always;break-after:page}
+    .sheet-page:last-child{page-break-after:auto;break-after:auto}
+    .sheet-page svg{width:100%;height:auto}
+  }
+</style>
+<style id="dynamicPageStyle">@page{size:A4 portrait;margin:0}</style>
 </head>
 <body>
-  <div id="loader" aria-live="polite">
-    <div class="spinner"></div>
-    <div class="loader-text">กำลังเปิด OMR Scanner Pro...</div>
+
+<div id="splash">
+  <div class="sp-icon">
+    <svg width="56" height="56" viewBox="0 0 54 54" fill="none">
+      <rect x="7" y="7" width="40" height="40" rx="8" stroke="#ffffff" stroke-width="2.4" stroke-opacity="0.9"/>
+      <rect x="11" y="11" width="6" height="6" rx="1" fill="#fbbf24"/>
+      <rect x="37" y="11" width="6" height="6" rx="1" fill="#fbbf24"/>
+      <rect x="11" y="37" width="6" height="6" rx="1" fill="#fbbf24"/>
+      <rect x="37" y="37" width="6" height="6" rx="1" fill="#fbbf24"/>
+      <circle cx="21" cy="24" r="3" fill="#34d399"/>
+      <circle cx="29" cy="24" r="3" stroke="#e2e8f0" stroke-width="1.8"/>
+      <circle cx="21" cy="32" r="3" stroke="#e2e8f0" stroke-width="1.8"/>
+      <circle cx="29" cy="32" r="3" fill="#fbbf24"/>
+    </svg>
+    <div class="sp-beam"></div>
   </div>
+  <div class="sp-title">OMR Scanner Pro</div>
+  <div class="sp-sub">สแกนตรวจอัตโนมัติ • พิมพ์ A4 / A5 ตัดครึ่ง • วิเคราะห์ข้อสอบ</div>
+  <div class="sp-bar"><div class="sp-bar-fill"></div></div>
+</div>
 
-  <div class="app-shell">
-    <iframe
-      id="gas-frame"
-      src="https://script.google.com/macros/s/AKfycbyOEM2q1ZupzIA0UTYsXKrUJ8QtDXZOyvjEV1BxelMwKr5suVwQ93vMY9281Xc2go2t/exec"
-      title="OMR Scanner Pro"
-      allow="fullscreen; camera"
-      allowfullscreen
-    ></iframe>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <circle cx="9.5" cy="10" r="1.4" fill="currentColor"/><circle cx="14.5" cy="10" r="1.4"/><circle cx="9.5" cy="14.5" r="1.4"/><circle cx="14.5" cy="14.5" r="1.4" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>OMR Scanner <span class="brand-badge">PRO</span></strong>
+        <span>โรงเรียนรมย์บุรีพิทยาคม รัชมังคลาภิเษก</span>
+      </div>
+    </div>
+
+    <nav class="bottom">
+      <button data-tab="scan" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        สแกนตรวจ
+      </button>
+      <button data-tab="sheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        พิมพ์ A4/A5
+      </button>
+      <button data-tab="key">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+        ตั้งเฉลย
+      </button>
+      <button data-tab="results">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        วิเคราะห์
+      </button>
+    </nav>
+
+    <div id="syncBadge" class="pill">พร้อมใช้งาน</div>
   </div>
+</header>
 
-  <script>
-    (function () {
-      const loader = document.getElementById('loader');
-      const frame = document.getElementById('gas-frame');
-      let hidden = false;
+<main>
+  <!-- ==================== TAB 1: SCAN ==================== -->
+  <section id="tab-scan" class="tab-panel active">
+    <div class="card">
+      <h3>
+        <span class="h-title">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+          สแกนตรวจกระดาษคำตอบ
+        </span>
+        <span id="scanMetaPill" class="pill info">40 ข้อ • 5 ตัวเลือก • A4</span>
+      </h3>
+      <div class="btn-row" style="margin-top:0;margin-bottom:10px">
+        <button type="button" class="btn-sm mode-btn active" data-scanmode="student">ตรวจกระดาษนักเรียน</button>
+        <button type="button" class="btn-sm mode-btn key-mode" data-scanmode="key">สแกนใบเฉลยครู</button>
+        <label class="chk" style="padding:5px 10px;font-size:.8rem"><input id="autoCaptureChk" type="checkbox" checked> Auto-Capture + เสียงปี๊บ</label>
+        <label class="chk" style="padding:5px 10px;font-size:.8rem"><input id="soundChk" type="checkbox" checked> เสียง / สั่น</label>
+      </div>
+      <div class="grid4">
+        <div>
+          <label class="fld">รายวิชา / ชุดข้อสอบ</label>
+          <select id="subjectSelect"></select>
+        </div>
+        <div>
+          <label class="fld">รูปแบบกระดาษที่สแกน</label>
+          <select id="scanSheetMode">
+            <option value="a4">A4 เต็มแผ่น (5–60 ข้อ)</option>
+            <option value="a5">A5 แนวนอนที่ตัดครึ่งแล้ว (5–60 ข้อ)</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld">ชุดข้อสอบ (Auto / เลือกเอง)</label>
+          <select id="scanSetOverride">
+            <option value="AUTO">อ่านจากกระดาษ (อัตโนมัติ)</option>
+            <option value="A">บังคับชุด A</option>
+            <option value="B">บังคับชุด B</option>
+            <option value="C">บังคับชุด C</option>
+            <option value="D">บังคับชุด D</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld">ความไวจับฝนเข้ม (<span id="thVal">0.78</span>)</label>
+          <input id="thRange" type="range" min="0.58" max="0.93" step="0.01" value="0.78" style="width:100%;margin-top:8px">
+        </div>
+      </div>
 
-      function hideLoader() {
-        if (hidden) return;
-        hidden = true;
-        loader.classList.add('hidden');
+      <div class="btn-row">
+        <button id="btnStartCam" class="btn-primary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          เปิดกล้อง
+        </button>
+        <button id="btnSnap" class="btn-green" style="display:none">ถ่ายทันที</button>
+        <button id="btnStopCam" class="btn-red" style="display:none">ปิดกล้อง</button>
+        <label class="btn" for="fileUpload">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          เลือกรูป (หลายรูปพร้อมกัน)
+        </label>
+        <input id="fileUpload" type="file" accept="image/*" multiple style="display:none">
+        <label class="btn btn-sm" for="camPhotoUpload">ถ่ายจากมือถือ</label>
+        <input id="camPhotoUpload" type="file" accept="image/*" capture="environment" style="display:none">
+      </div>
+
+      <div id="batchStatus" class="banner ok" style="display:none"></div>
+
+      <div class="cam-wrap" style="margin-top:10px">
+        <video id="camVideo" playsinline autoplay muted style="display:none"></video>
+        <canvas id="previewCanvas" style="display:none"></canvas>
+        <div id="camGuide" class="cam-guide"></div>
+        <div id="camHud" class="cam-hud">กำลังมองหามุมดำทั้ง 4 มุม...</div>
+        <div id="camPlaceholder" style="color:rgba(255,255,255,0.72);font-size:.86rem;padding:28px;text-align:center">
+          เปิดกล้องเพื่อใช้ Auto-Capture หรือเลือกรูปกระดาษคำตอบ (รองรับทั้ง A4 และ A5 ที่ตัดครึ่งแล้ว)<br>ให้เห็นจุดสี่เหลี่ยมสีดำครบทั้ง 4 มุม
+        </div>
+      </div>
+
+      <div id="keyScanBox" class="banner warn" style="display:none"></div>
+
+      <div id="dupWarningBox" class="banner warn" style="display:none">
+        <div id="dupWarningText"></div>
+        <div class="btn-row" style="margin-top:6px">
+          <button id="btnDupOverwrite" class="btn-amber btn-sm">บันทึกทับของเดิม</button>
+          <button id="btnDupKeepBoth" class="btn-sm">เก็บทั้งคู่</button>
+          <button id="btnDupCancel" class="btn-red btn-sm">ยกเลิก</button>
+        </div>
+      </div>
+
+      <div id="scanResultBox" style="display:none;margin-top:12px">
+        <div class="grid4">
+          <div><label class="fld">รหัสนักเรียน</label><input id="resStudentId" type="text"></div>
+          <div><label class="fld">ชื่อ-สกุล (ดึงจาก Roster)</label><input id="resStudentName" type="text" placeholder="ระบุอัตโนมัติถ้ารหัสตรง"></div>
+          <div><label class="fld">ห้อง / เลขที่</label><div style="display:flex;gap:4px"><input id="resClassroom" type="text" placeholder="ม.4/1"><input id="resSeatNo" type="text" placeholder="เลขที่" style="width:72px"></div></div>
+          <div><label class="fld">ชุด / คะแนนอัตนัย</label><div style="display:flex;gap:4px"><select id="resExamSet" style="width:68px"><option>A</option><option>B</option><option>C</option><option>D</option></select><input id="resSubjScore" type="number" step="0.5" min="0" value="0" placeholder="อัตนัย"></div></div>
+        </div>
+        <div class="stat-row g5">
+          <div class="stat-box"><b id="stScore" style="color:var(--sky)">0</b><span>คะแนนรวม</span></div>
+          <div class="stat-box"><b id="stObjScore" style="color:var(--indigo)">0</b><span>ปรนัย</span></div>
+          <div class="stat-box"><b id="stCorrect" style="color:var(--emerald)">0</b><span>ตอบถูก</span></div>
+          <div class="stat-box"><b id="stWrong" style="color:var(--rose)">0</b><span>ตอบผิด</span></div>
+          <div class="stat-box"><b id="stBlank" style="color:var(--amber)">0</b><span>ว่าง/คลุมเครือ</span></div>
+        </div>
+        <div class="btn-row">
+          <button id="btnSaveResult" class="btn-green">บันทึกผลคะแนน</button>
+          <button id="btnDownloadEvidence" class="btn-sm">บันทึกภาพหลักฐาน</button>
+          <button id="btnToggleReview" class="btn-indigo btn-sm">ตรวจแก้รายข้อ (<span id="ambigCount">0</span> คลุมเครือ)</button>
+          <button id="btnRescan" class="btn btn-sm">สแกนแผ่นถัดไป</button>
+        </div>
+        <div id="reviewBox" style="display:none;margin-top:10px">
+          <div style="font-size:.78rem;color:var(--muted)">เลือกตัวเลือกเพื่อแก้ไขคำตอบที่ระบบอ่านไม่ชัด (คำนวณคะแนนใหม่ทันที)</div>
+          <div id="reviewGrid" class="review-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: PRINTABLE SHEET ==================== -->
+  <section id="tab-sheet" class="tab-panel">
+    <div class="card no-print">
+      <h3>
+        <span class="h-title">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          ออกแบบและพิมพ์กระดาษคำตอบ
+        </span>
+        <span class="pill ok">พิกัดซิงก์ตัวสแกน 100%</span>
+      </h3>
+      <div class="grid2" style="margin-bottom:10px">
+        <button type="button" id="layoutA4Btn" class="btn mode-btn active">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          A4 เต็มแผ่น (1 ชุด / แผ่น • 5–60 ข้อ)
+        </button>
+        <button type="button" id="layoutA5Btn" class="btn mode-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="4" y1="12" x2="20" y2="12" stroke-dasharray="3 2"/></svg>
+          A5 แนวนอน แบ่งครึ่งตัด (2 ชุด / แผ่น A4 • 5–60 ข้อ)
+        </button>
+      </div>
+      <div class="grid3">
+        <div><label class="fld">ชื่อโรงเรียน</label><input id="shSchool" type="text"></div>
+        <div>
+          <label class="fld">แม่แบบหัวข้อ</label>
+          <select id="shTemplate">
+            <option value="กระดาษคำตอบแบบปรนัย (สแกนตรวจอัตโนมัติ)">ทั่วไป (สแกนตรวจอัตโนมัติ)</option>
+            <option value="แบบทดสอบกลางภาค ภาคเรียนที่ 2/2569">สอบกลางภาค 2/2569</option>
+            <option value="แบบทดสอบปลายภาค ภาคเรียนที่ 2/2569">สอบปลายภาค 2/2569</option>
+            <option value="แบบทดสอบย่อย / เก็บคะแนน">แบบทดสอบย่อย</option>
+            <option value="custom">กำหนดเอง...</option>
+          </select>
+        </div>
+        <div><label class="fld">หัวข้อที่แสดง (แก้ไขได้)</label><input id="shTitle" type="text"></div>
+      </div>
+      <div class="grid4" style="margin-top:8px">
+        <div><label class="fld">ครูผู้สอน</label><input id="shTeacher" type="text" value="นายกิตติพิชญ์ มุลเมืองแสน"></div>
+        <div><label class="fld">ระดับชั้น / รายละเอียดรอง</label><input id="shSub" type="text" value="ม.4" placeholder="เช่น ม.4 หรือ วิชาฟิสิกส์ ว30202"></div>
+        <div>
+          <label class="fld">จำนวนตัวเลือกต่อข้อ</label>
+          <select id="shChoices">
+            <option value="5">5 ตัวเลือก (ก–จ)</option>
+            <option value="4">4 ตัวเลือก (ก–ง)</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld">รหัสนักเรียน (ตัด/เพิ่ม 0–10 หลัก) / เลขที่</label>
+          <div style="display:flex;gap:5px;align-items:center">
+            <button type="button" id="btnIdMinus" class="btn-sm" title="ตัดรหัส 1 หลัก" style="padding:5px 9px">−</button>
+            <select id="shIdDigits" style="min-width:96px">
+              <option value="0">ไม่ใช้รหัส (0)</option>
+              <option value="3">รหัส 3 หลัก</option>
+              <option value="4">รหัส 4 หลัก</option>
+              <option value="5" selected>รหัส 5 หลัก</option>
+              <option value="6">รหัส 6 หลัก</option>
+              <option value="7">รหัส 7 หลัก</option>
+              <option value="8">รหัส 8 หลัก</option>
+              <option value="9">รหัส 9 หลัก</option>
+              <option value="10">รหัส 10 หลัก</option>
+            </select>
+            <button type="button" id="btnIdPlus" class="btn-sm" title="เพิ่มรหัส 1 หลัก" style="padding:5px 9px">+</button>
+            <select id="shSeatDigits" style="min-width:86px">
+              <option value="0">ไม่ใช้เลขที่</option>
+              <option value="2" selected>เลขที่ 2 หลัก</option>
+              <option value="3">เลขที่ 3 หลัก</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:10px">
+        <label class="fld">จำนวนข้อสอบ (<span id="shCountHint">A4 เต็มแผ่น: 5–60 ข้อ</span>)</label>
+        <div class="btn-row" style="margin-top:4px">
+          <input id="shCount" type="number" min="5" max="60" value="40" style="width:86px">
+          <div id="presetBtns" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <label class="chk"><input id="optShowSet" type="checkbox"> ชุดข้อสอบ (A/B/C/D)</label>
+        <label class="chk"><input id="optShowSubj" type="checkbox"> แถบคะแนนอัตนัย (0–10)</label>
+        <label class="chk"><input id="optShowQr" type="checkbox"> QR Tag ประจำแผ่น</label>
+        <label class="chk"><input id="optShowLogo" type="checkbox"> โลโก้โรงเรียน</label>
+        <label class="chk"><input id="optPrefillRoster" type="checkbox"> พิมพ์ชื่อจาก Roster ล่วงหน้า</label>
+      </div>
+      <div id="prefillWrap" class="grid2" style="display:none;margin-top:8px">
+        <div>
+          <label class="fld">เลือกห้องที่จะพิมพ์ (จาก Roster)</label>
+          <select id="prefillClassSelect"></select>
+        </div>
+        <div style="font-size:.8rem;color:var(--muted);display:flex;align-items:flex-end;padding-bottom:6px">
+          <span id="prefillInfo">ยังไม่มีรายชื่อใน Roster</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <label class="btn btn-sm" for="logoUpload">เปลี่ยนโลโก้โรงเรียน</label>
+        <input id="logoUpload" type="file" accept="image/*" style="display:none">
+        <button id="btnResetLogo" class="btn-sm">ใช้โลโก้เริ่มต้น</button>
+        <button id="btnSyncToSubject" class="btn-amber btn-sm">ซิงก์จำนวนข้อกับวิชาปัจจุบัน</button>
+        <button id="btnPrintSheet" class="btn-primary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          พิมพ์ / บันทึก PDF
+        </button>
+        <button id="btnDownloadPng" class="btn-green">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          ดาวน์โหลด PNG (300 DPI)
+        </button>
+      </div>
+    </div>
+    <div class="card">
+      <div id="sheetStage" class="sheet-stage"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: ANSWER KEY ==================== -->
+  <section id="tab-key" class="tab-panel">
+    <div class="card">
+      <h3>
+        <span class="h-title">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+          ตั้งค่าเฉลย ชุดข้อสอบ &amp; กฎการให้คะแนน
+        </span>
+        <span class="pill info" id="keySummaryPill">40 ข้อ • เต็ม 20</span>
+      </h3>
+      <div class="grid4">
+        <div><label class="fld">เลือกรายวิชา</label><select id="keySubjectSelect"></select></div>
+        <div><label class="fld">จำนวนข้อ (5–60)</label><input id="keyNumQ" type="number" min="5" max="60" value="40"></div>
+        <div><label class="fld">คะแนนมาตรฐาน/ข้อ</label><input id="keyPtsPerQ" type="number" step="0.25" min="0.25" value="0.5"></div>
+        <div><label class="fld">หักคะแนนเมื่อตอบผิด</label><input id="keyNegMark" type="number" step="0.25" min="0" value="0"></div>
+      </div>
+      <div class="grid3" style="margin-top:8px">
+        <div>
+          <label class="fld">จำนวนตัวเลือก</label>
+          <select id="keyNumChoices">
+            <option value="5">5 ตัวเลือก (ก–จ)</option>
+            <option value="4">4 ตัวเลือก (ก–ง)</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld">คะแนนเต็มส่วนอัตนัย (ถ้ามี)</label>
+          <input id="keySubjMax" type="number" step="1" min="0" max="50" value="0">
+        </div>
+        <div>
+          <label class="fld">เพิ่มรายวิชาใหม่</label>
+          <div style="display:flex;gap:5px">
+            <input id="newSubjectName" type="text" placeholder="เช่น ฟิสิกส์ ม.4 บท 1">
+            <button id="btnAddSubject" class="btn-primary btn-sm">เพิ่ม</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:10px">
+        <span style="font-size:.8rem;color:var(--muted);font-weight:600">กำลังแก้เฉลยชุด:</span>
+        <button type="button" class="btn-sm set-tab active" data-set="A">ชุด A</button>
+        <button type="button" class="btn-sm set-tab" data-set="B">ชุด B</button>
+        <button type="button" class="btn-sm set-tab" data-set="C">ชุด C</button>
+        <button type="button" class="btn-sm set-tab" data-set="D">ชุด D</button>
+        <button id="btnCopySetA" class="btn-sm">คัดลอกจากชุด A</button>
+        <button id="btnGoScanKey" class="btn-amber btn-sm">สแกนใบเฉลยครู</button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnPasteKey" class="btn-sm">วางเฉลยข้อความ</button>
+        <button id="btnExportKeys" class="btn-sm">ส่งออกเฉลย JSON</button>
+        <label class="btn btn-sm" for="importKeysFile">นำเข้าเฉลย JSON</label>
+        <input id="importKeysFile" type="file" accept=".json" style="display:none">
+        <button id="btnPushKeysGas" class="btn-indigo btn-sm">อัปโหลดเฉลยขึ้น Sheets</button>
+        <button id="btnDeleteSubject" class="btn-red btn-sm">ลบวิชานี้</button>
+      </div>
+      <div id="pasteKeyBox" style="display:none;margin-top:8px">
+        <textarea id="pasteKeyInput" rows="2" placeholder="วางเฉลยเรียงข้อ เช่น ก,ข,ค,ง,จ หรือ 1 2 3 4 5 (ใส่ * หรือ ฟ แทนข้อฟรี)"></textarea>
+        <div class="btn-row"><button id="btnApplyPasteKey" class="btn-green btn-sm">นำเฉลยไปใช้กับชุดนี้</button></div>
+      </div>
+      <div style="font-size:.77rem;color:var(--muted);margin-top:8px">แตะได้หลายตัวเลือกต่อข้อ (กรณีมีหลายคำตอบถูก) หรือแตะปุ่ม <b>ฟรี</b> เพื่อแจกคะแนนทุกคน</div>
+      <div id="keyGrid" class="key-grid" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: RESULTS, ANALYTICS & ROSTER ==================== -->
+  <section id="tab-results" class="tab-panel">
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab active" data-rsub="scores">ผลคะแนน &amp; สถิติ</button>
+      <button type="button" class="sub-tab" data-rsub="item">วิเคราะห์ข้อสอบ (p, r)</button>
+      <button type="button" class="sub-tab" data-rsub="roster">รายชื่อนักเรียน (Roster)</button>
+      <button type="button" class="sub-tab" data-rsub="sync">ซิงก์ Sheets &amp; สำรองข้อมูล</button>
+    </div>
+
+    <div id="rsub-scores" class="rsub-panel">
+      <div class="card">
+        <div class="grid3">
+          <div><label class="fld">กรองวิชา</label><select id="fltSubject"></select></div>
+          <div><label class="fld">กรองห้อง</label><select id="fltClass"><option value="">ทุกห้อง</option></select></div>
+          <div><label class="fld">เกณฑ์ผ่าน (%)</label><input id="passPct" type="number" min="1" max="100" value="50"></div>
+        </div>
+        <div class="stat-row g5">
+          <div class="stat-box"><b id="sN">0</b><span>จำนวนคน</span></div>
+          <div class="stat-box"><b id="sMean" style="color:var(--sky)">-</b><span>ค่าเฉลี่ย x̄</span></div>
+          <div class="stat-box"><b id="sSd" style="color:var(--indigo)">-</b><span>S.D.</span></div>
+          <div class="stat-box"><b id="sMinMax">-</b><span>ต่ำสุด–สูงสุด</span></div>
+          <div class="stat-box"><b id="sPass" style="color:var(--emerald)">-</b><span>ผ่านเกณฑ์</span></div>
+        </div>
+        <div id="histWrap" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h3>
+          <span>รายการผลคะแนน (<span id="resCount">0</span>)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="btnExportCsv" class="btn-sm">ส่งออก CSV</button>
+            <button id="btnClearResults" class="btn-red btn-sm">ล้างทั้งหมด</button>
+          </div>
+        </h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>รหัส</th><th>ชื่อ-สกุล</th><th>ห้อง/เลขที่</th><th>ชุด</th><th>ถูก/ผิด/ว่าง</th><th>คะแนนรวม</th><th>ซิงก์</th><th>จัดการ</th></tr></thead>
+            <tbody id="resTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="rsub-item" class="rsub-panel" style="display:none">
+      <div class="card">
+        <h3>
+          <span>วิเคราะห์ข้อสอบรายข้อ (ค่า p, r &amp; % ตัวเลือก)</span>
+          <button id="btnExportItemCsv" class="btn-sm">ส่งออก CSV วิเคราะห์ข้อสอบ</button>
+        </h3>
+        <div style="font-size:.78rem;color:var(--muted);margin-bottom:8px">คำนวณจากกลุ่มผลคะแนนที่กรองไว้ (กลุ่มสูง 27% vs กลุ่มต่ำ 27%)</div>
+        <div class="tbl-wrap">
+          <table id="itemTbl">
+            <thead id="itemThead"></thead>
+            <tbody id="itemTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="rsub-roster" class="rsub-panel" style="display:none">
+      <div class="card">
+        <h3>
+          <span>รายชื่อนักเรียน (Roster: <span id="rosterCount">0</span> คน)</span>
+          <button id="btnPullSyncRoster" class="btn-indigo btn-sm">ดึงจาก Google Sheets</button>
+        </h3>
+        <label class="fld">วางรายชื่อแบบ CSV (บรรทัดละคน: รหัส,ชื่อ-สกุล,ห้อง,เลขที่)</label>
+        <textarea id="rosterPaste" rows="4" placeholder="12345,นายสมชาย ใจดี,ม.4/1,1&#10;12346,นางสาวสมหญิง รักเรียน,ม.4/1,2"></textarea>
+        <div class="btn-row">
+          <button id="btnImportRoster" class="btn-green btn-sm">นำเข้ารายชื่อ</button>
+          <button id="btnClearRoster" class="btn-red btn-sm">ล้างรายชื่อ</button>
+        </div>
+        <div class="tbl-wrap" style="margin-top:10px">
+          <table>
+            <thead><tr><th>รหัส</th><th>ชื่อ-สกุล</th><th>ห้อง</th><th>เลขที่</th></tr></thead>
+            <tbody id="rosterTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="rsub-sync" class="rsub-panel" style="display:none">
+      <div class="card">
+        <h3>
+          <span>ซิงก์ 2 ทางกับ Google Sheets</span>
+          <span id="queuePill" class="pill">รอซิงก์ 0</span>
+        </h3>
+        <div id="gasModeNotice" style="font-size:.82rem;color:var(--muted);margin-bottom:8px"></div>
+        <div id="gasUrlRow">
+          <label class="fld">ลิงก์ Web App จาก Google Apps Script (ลงท้ายด้วย /exec)</label>
+          <div style="display:flex;gap:6px">
+            <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+            <button id="btnSaveGasUrl" class="btn-primary btn-sm">บันทึก</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <label class="chk"><input id="autoSyncToggle" type="checkbox" checked> ซิงก์ผลอัตโนมัติทันทีที่บันทึก</label>
+          <button id="btnSyncNow" class="btn-green btn-sm">ซิงก์ผลที่ค้างตอนนี้</button>
+          <button id="btnPullFromSheets" class="btn-indigo btn-sm">ดึง Roster + เฉลยจาก Sheets</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span>สำรอง / กู้คืนข้อมูลทั้งหมดในเครื่อง (JSON Backup)</span></h3>
+        <div class="btn-row">
+          <button id="btnBackupJson" class="btn-primary btn-sm">ดาวน์โหลดไฟล์สำรอง (.json)</button>
+          <label class="btn btn-sm" for="restoreJsonFile">กู้คืนจากไฟล์สำรอง</label>
+          <input id="restoreJsonFile" type="file" accept=".json" style="display:none">
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="slipModal" class="modal-bg">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <b style="font-size:1.05rem;color:var(--navy)">ใบแจ้งผลคะแนนรายบุคคล</b>
+      <button id="btnCloseSlip" class="btn-sm">ปิด</button>
+    </div>
+    <div id="slipContent"></div>
+    <div class="btn-row">
+      <button id="btnCopySlip" class="btn-primary btn-sm">คัดลอกข้อความส่ง LINE</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  const IC = {
+    check: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>'
+  };
+
+  const LOGO_URI = "data:image/png;base64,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";
+  const CHOICES = ['ก', 'ข', 'ค', 'ง', 'จ'];
+  const SETS = ['A', 'B', 'C', 'D'];
+  const STORAGE_KEY = 'omr_scanner_pro_v1';
+  const IS_GAS_NATIVE = typeof google !== 'undefined' && google.script && google.script.run;
+
+  function makeBlankSets(baseKey) {
+    return {
+      A: baseKey.map(ch => ({ ans: [ch], free: false, pts: null })),
+      B: baseKey.map(ch => ({ ans: [ch], free: false, pts: null })),
+      C: baseKey.map(ch => ({ ans: [ch], free: false, pts: null })),
+      D: baseKey.map(ch => ({ ans: [ch], free: false, pts: null }))
+    };
+  }
+
+  const DEFAULT_SUBJECTS = {
+    'ฟิสิกส์เพิ่มเติม 2 ม.4 (ว30202 บทที่ 4)': {
+      numQuestions: 40, numChoices: 5, ptsPerQ: 0.5, negMark: 0, subjMax: 0,
+      sets: makeBlankSets('ข,ง,ก,ค,จ,ก,ค,ข,ง,จ,ก,ค,ข,ง,จ,ก,ค,ข,ง,จ,ก,ค,ข,ง,จ,ก,ค,ข,ง,จ,ก,ค,ข,ง,จ,ก,ค,ข,ง,จ'.split(','))
+    },
+    'วิทยาศาสตร์พื้นฐาน ม.6 (ว33102 หน่วย 5-6)': {
+      numQuestions: 40, numChoices: 5, ptsPerQ: 0.5, negMark: 0, subjMax: 0,
+      sets: makeBlankSets('ค,ก,ง,ข,จ,ก,ข,ง,จ,ค,ก,ง,ข,ค,จ,ข,ก,จ,ง,ค,ง,ข,ก,ค,จ,ง,ค,ก,จ,ข,ก,ค,จ,ข,ง,ค,จ,ก,ข,ง'.split(','))
+    }
+  };
+
+  let state = loadState();
+  let scanMode = 'student'; // 'student' | 'key'
+  let activeKeySet = 'A';
+  let lastScan = null;
+  let camStream = null;
+  let autoCapTimer = null;
+  let stableFrames = 0;
+  let clearTimer = null;
+  let currentSlipText = '';
+
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (s && s.subjects) return s;
+    } catch (_) {}
+    return {
+      subject: Object.keys(DEFAULT_SUBJECTS)[0],
+      subjects: JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
+      results: [],
+      roster: [],
+      gasUrl: '',
+      autoSync: true,
+      logoDataUrl: LOGO_URI,
+      sheetMode: 'a4', // 'a4' | 'a5'
+      sheetSchool: 'โรงเรียนรมย์บุรีพิทยาคม รัชมังคลาภิเษก',
+      sheetTitle: 'กระดาษคำตอบแบบทดสอบกลางภาค ภาคเรียนที่ 2 ปีการศึกษา 2569',
+      sheetSub: 'ม.4', sheetTeacher: 'นายกิตติพิชญ์ มุลเมืองแสน'
+    };
+  }
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+  function showToast(msg, isErr) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = isErr ? 'show err' : 'show';
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => { t.className = ''; }, 3000);
+  }
+  function escXml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function playFeedback(ok) {
+    if (!document.getElementById('soundChk').checked) return;
+    try { if (navigator.vibrate) navigator.vibrate(ok ? [40] : [60, 40, 60]); } catch (_) {}
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.connect(g); g.connect(ac.destination);
+      o.type = 'sine';
+      o.frequency.value = ok ? 920 : 320;
+      g.gain.setValueAtTime(0.12, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + (ok ? 0.14 : 0.25));
+      o.start(); o.stop(ac.currentTime + (ok ? 0.15 : 0.26));
+    } catch (_) {}
+  }
+
+  /* ===== SHARED NORMALIZED GEOMETRY (100% Synced: A4 & A5 Half-Cut <-> Scanner) ===== */
+  // Coordinates are normalized to the 4 corner fiducial centers: (0,0)=TL, (1,0)=TR, (0,1)=BL, (1,1)=BR
+  function getSheetGeometry(mode, numQ, numChoices, idDigits, seatDigits, showSet, showSubj) {
+    idDigits = (idDigits !== undefined && idDigits !== null && !Number.isNaN(Number(idDigits))) ? Number(idDigits) : 5;
+    seatDigits = (seatDigits !== undefined && seatDigits !== null && !Number.isNaN(Number(seatDigits))) ? Number(seatDigits) : 2;
+    idDigits = Math.max(0, Math.min(10, idDigits));
+    seatDigits = Math.max(0, Math.min(3, seatDigits));
+
+    if (mode === 'a5') {
+      // A5 Landscape half-sheet (1191 x 842; 2 stacked vertically on A4 Portrait 1191 x 1684)
+      const W = 1191, H = 842, fx0 = 48, fy0 = 36, fw = 1095, fh = 766;
+      const hasBoth = idDigits > 0 && seatDigits > 0;
+      const totalCols = idDigits + seatDigits;
+      // Compact left-side ID + Seat grid (never exceeds 0.278 width)
+      const gridLeft = 0.024, maxGridRight = 0.274;
+      const maxSpan = maxGridRight - gridLeft;
+      const gapUnits = hasBoth ? 0.42 : 0;
+      const naturalStep = 0.0325;
+      const stepX = totalCols > 1
+        ? Math.min(naturalStep, maxSpan / (totalCols + gapUnits - 1))
+        : 0;
+      const startX = gridLeft;
+      const idXs = Array.from({ length: idDigits }, (_, i) => startX + i * stepX);
+      const seatXs = Array.from({ length: seatDigits }, (_, i) => startX + (idDigits + gapUnits + i) * stepX);
+      const idY0 = 0.295, idY9 = 0.655;
+      const rIdNorm = totalCols >= 9 ? 0.0082 : (totalCols >= 7 ? 0.0092 : 0.0102);
+
+      // Optional Exam Set A/B/C/D
+      const setY = 0.198;
+      const setXs = [0.42, 0.47, 0.52, 0.57];
+
+      // Optional Subjective Score 0-10 strip
+      const subjY = 0.198;
+      const subjXs = Array.from({ length: 11 }, (_, i) => 0.675 + (0.305 * i) / 10);
+
+      // Right-side Answer Grid: 2 cols (<=30), 3 cols (31-45), 4 cols (46-60)
+      const cols = numQ <= 30 ? 2 : (numQ <= 45 ? 3 : 4);
+      const rowsPerCol = Math.max(5, Math.ceil(numQ / cols));
+      const ansY0 = (showSet || showSubj) ? 0.298 : 0.252;
+      const ansYEnd = 0.936;
+      const stepY = rowsPerCol > 1 ? (ansYEnd - ansY0) / (rowsPerCol - 1) : 0;
+
+      const zoneL = 0.308, zoneR = 0.992, colGap = cols === 4 ? 0.011 : 0.016;
+      const colW = (zoneR - zoneL - colGap * (cols - 1)) / cols;
+      const colChoiceXs = [];
+      for (let c = 0; c < cols; c++) {
+        const cLeft = zoneL + c * (colW + colGap);
+        const qNumReserve = cols === 4 ? 0.032 : (cols === 3 ? 0.042 : 0.052);
+        const bStart = cLeft + qNumReserve;
+        const bEnd = cLeft + colW - 0.014;
+        const xs = [];
+        for (let k = 0; k < numChoices; k++) {
+          xs.push(bStart + (numChoices > 1 ? ((bEnd - bStart) * k) / (numChoices - 1) : 0));
+        }
+        colChoiceXs.push(xs);
       }
 
-      frame.addEventListener('load', hideLoader);
-      // ตัวกันค้าง กรณี iframe โหลดช้าหรือเบราว์เซอร์ไม่ยิง event load
-      setTimeout(hideLoader, 5000);
-    })();
-  </script>
+      const maxRByX = ((colChoiceXs[0][1] - colChoiceXs[0][0]) * fw) * 0.41 / fw;
+      const maxRByY = (rowsPerCol > 1 ? (stepY * fh * 0.41) / fw : 0.015);
+      const radiusNorm = Math.min(0.0135, maxRByX, maxRByY);
+      const items = [];
+      for (let q = 0; q < numQ; q++) {
+        const ci = Math.floor(q / rowsPerCol), ri = q % rowsPerCol;
+        items.push({ q: q + 1, col: ci, row: ri, y: ansY0 + ri * stepY, xs: colChoiceXs[ci] });
+      }
+      return { mode, W, H, fx0, fy0, fw, fh, idXs, seatXs, idY0, idY9, rIdNorm, setY, setXs, subjY, subjXs, cols, rowsPerCol, colChoiceXs, items, radiusNorm, ansY0, stepY, colZone: { zoneL, zoneR, colGap, colW } };
+    }
+
+    // A4 Full Sheet (1191 x 1684) — Narrow, Balanced ID/Seat Box & Non-Overflowing Exam Set Row!
+    const W = 1191, H = 1684, fx0 = 77, fy0 = 72, fw = 1036, fh = 1464;
+    const hasBoth = idDigits > 0 && seatDigits > 0;
+    const totalCols = idDigits + seatDigits;
+    const gridRight = 0.974;
+    const maxSpan = 0.435; // Keep ID+Seat box compact so left info box stays roomy
+    const gapUnits = hasBoth ? 0.55 : 0;
+    const naturalStep = 0.0365; // Tighter, cleaner spacing than before (was 0.0415)
+    const stepX = totalCols > 1
+      ? Math.min(naturalStep, maxSpan / (totalCols + gapUnits - 1))
+      : 0;
+    const usedSpan = totalCols > 0 ? (totalCols + gapUnits - 1) * stepX : 0;
+    const gridLeft = gridRight - usedSpan;
+
+    const idXs = Array.from({ length: idDigits }, (_, i) => gridLeft + i * stepX);
+    const seatXs = Array.from({ length: seatDigits }, (_, i) => gridLeft + (idDigits + gapUnits + i) * stepX);
+    const idY0 = 0.13832, idY9 = 0.34768;
+    const rIdNorm = totalCols >= 11 ? 0.0108 : (totalCols >= 9 ? 0.0118 : (totalCols >= 7 ? 0.0130 : 0.0138));
+
+    // Exact center of Line 3 INSIDE the top-left Student Info Card (topBoxY=158, l3y=308 -> v = (308-72)/1464 = 0.1612)
+    const setY = 0.1612;
+    const setXs = [0.145, 0.215, 0.285, 0.355];
+
+    const subjY = 0.398;
+    const subjXs = Array.from({ length: 11 }, (_, i) => 0.185 + (0.78 * i) / 10);
+
+    const cols = numQ <= 40 ? 2 : 3;
+    const rowsPerCol = cols === 2 ? Math.max(10, Math.ceil(numQ / 2)) : 20;
+    const ansY0 = showSubj ? 0.468 : 0.43238;
+    const ansYEnd = 0.95458;
+    const stepY = rowsPerCol > 1 ? (ansYEnd - ansY0) / (rowsPerCol - 1) : 0;
+    let colChoiceXs;
+    if (cols === 2 && numChoices === 5) {
+      colChoiceXs = [[0.09701, 0.18292, 0.26931, 0.35521, 0.44112], [0.63079, 0.71670, 0.80309, 0.88900, 0.97490]];
+    } else if (cols === 2 && numChoices === 4) {
+      colChoiceXs = [[0.105, 0.210, 0.315, 0.420], [0.640, 0.745, 0.850, 0.955]];
+    } else {
+      const starts = [0.070, 0.405, 0.740], span = 0.235;
+      colChoiceXs = starts.map(x0 => Array.from({ length: numChoices }, (_, c) => x0 + (numChoices > 1 ? span * c / (numChoices - 1) : 0)));
+    }
+    const radiusNorm = cols === 3 ? 0.0155 : 0.0182;
+    const items = [];
+    for (let q = 0; q < numQ; q++) {
+      const ci = Math.floor(q / rowsPerCol), ri = q % rowsPerCol;
+      items.push({ q: q + 1, col: ci, row: ri, y: ansY0 + ri * stepY, xs: colChoiceXs[ci] });
+    }
+    return { mode, W, H, fx0, fy0, fw, fh, idXs, seatXs, idY0, idY9, rIdNorm, setY, setXs, subjY, subjXs, cols, rowsPerCol, colChoiceXs, items, radiusNorm, ansY0, stepY };
+  }
+
+  /* ===== OFFLINE DETERMINISTIC QR-STYLE SHEET TAG (SVG) ===== */
+  function drawMiniQrTag(x, y, size, payloadStr) {
+    let hash = 2166136261;
+    for (let i = 0; i < payloadStr.length; i++) {
+      hash ^= payloadStr.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    const n = 9, cell = size / n;
+    let out = `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#fff" stroke="#0f172a" stroke-width="1.2"/>`;
+    const isFinder = (r, c) => (r < 3 && c < 3) || (r < 3 && c >= n - 3) || (r >= n - 3 && c < 3);
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        let on = false;
+        if (isFinder(r, c)) {
+          const lr = r >= n - 3 ? r - (n - 3) : r;
+          const lc = c >= n - 3 ? c - (n - 3) : c;
+          on = (lr === 0 || lr === 2 || lc === 0 || lc === 2 || (lr === 1 && lc === 1));
+        } else {
+          const bit = (r * n + c) % 31;
+          on = (((hash >>> bit) ^ (r * 7 + c * 13)) & 1) === 1;
+        }
+        if (on) out += `<rect x="${(x + c * cell).toFixed(1)}" y="${(y + r * cell).toFixed(1)}" width="${cell.toFixed(1)}" height="${cell.toFixed(1)}" fill="#0f172a"/>`;
+      }
+    }
+    return out;
+  }
+
+  /* ===== RENDER SINGLE SHEET PANEL (EXACT IMAGE-2 CLASSIC THAI EXAM LAYOUT — A4 & A5 HALF-CUT) ===== */
+  function renderPanelInnerSvg(opts, studentObj) {
+    const g = getSheetGeometry(opts.mode, opts.numQ, opts.numCh, opts.idDigits, opts.seatDigits, opts.showSet, opts.showSubj);
+    const nx = u => g.fx0 + u * g.fw;
+    const ny = v => g.fy0 + v * g.fh;
+    const isA5 = opts.mode === 'a5';
+    const chLabels = CHOICES.slice(0, opts.numCh);
+    const rAns = Math.round(g.radiusNorm * g.fw * (isA5 ? 0.74 : 0.96));
+    const rId = Math.round(g.rIdNorm * g.fw);
+    const fSize = isA5 ? 28 : 44;
+
+    const subj = state.subjects[state.subject] || { numQuestions: opts.numQ, ptsPerQ: 0.5, subjMax: 0 };
+    const maxScoreEst = +(opts.numQ * (subj.ptsPerQ || 0.5) + (opts.showSubj ? Number(subj.subjMax || 10) : 0)).toFixed(1);
+
+    let s = '';
+
+    // ===== A5 LANDSCAPE HALF-SHEET (1191 x 842 — SUPPORTS 5–60 QUESTIONS!) =====
+    if (isA5) {
+      const fS = 26;
+      // 4 Independent Corner Black Fiducials
+      [[g.fx0, g.fy0], [g.fx0 + g.fw, g.fy0], [g.fx0, g.fy0 + g.fh], [g.fx0 + g.fw, g.fy0 + g.fh]].forEach(([cx, cy]) => {
+        s += `<rect x="${cx - fS/2}" y="${cy - fS/2}" width="${fS}" height="${fS}" fill="#000000"/>`;
+      });
+
+      // Top Centered Header (Compact & Crisp like Image 2)
+      const cxMid = g.W / 2;
+      const hasLogo = opts.showLogo && state.logoDataUrl;
+      if (hasLogo) {
+        s += `<image href="${state.logoDataUrl}" x="${g.fx0 + 24}" y="18" width="46" height="46" preserveAspectRatio="xMidYMid meet"/>`;
+      }
+      if (opts.showQr) {
+        s += drawMiniQrTag(g.fx0 + g.fw - 70, 18, 44, `${state.subject}|${opts.numQ}|${opts.numCh}|a5`);
+      }
+      s += `<text x="${cxMid}" y="42" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">${escXml(opts.school)}</text>`;
+      s += `<text x="${cxMid}" y="68" text-anchor="middle" font-size="16.5" font-weight="700" fill="#1e3a5f">${escXml(opts.title)}</text>`;
+
+      // Compact Full-Width Student Info Strip (y: 80..140)
+      const barX = g.fx0 - 10, barW = g.fw + 20, barY = 78, barH = 62;
+      s += `<rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="8" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>`;
+      const pName = studentObj ? studentObj.name : '';
+      const pCls = studentObj ? studentObj.classroom : (opts.sub || 'ม.4');
+      const pSeat = studentObj ? studentObj.seatNo : '';
+      // Row 1: Name, Class, Seat, Date
+      const r1y = barY + 24;
+      s += `<text x="${barX + 14}" y="${r1y}" font-size="15.5" font-weight="700" fill="#0f172a">ชื่อ–สกุล</text>`;
+      s += `<line x1="${barX + 78}" y1="${r1y + 3}" x2="${barX + 430}" y2="${r1y + 3}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>`;
+      if (pName) s += `<text x="${barX + 84}" y="${r1y}" font-size="15.5" font-weight="600" fill="#1e3a5f">${escXml(pName)}</text>`;
+      s += `<text x="${barX + 444}" y="${r1y}" font-size="15.5" font-weight="700" fill="#0f172a">ชั้น ${escXml(pCls)} /</text>`;
+      s += `<line x1="${barX + 516}" y1="${r1y + 3}" x2="${barX + 575}" y2="${r1y + 3}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>`;
+      s += `<text x="${barX + 588}" y="${r1y}" font-size="15.5" font-weight="700" fill="#0f172a">เลขที่</text>`;
+      s += `<line x1="${barX + 630}" y1="${r1y + 3}" x2="${barX + 690}" y2="${r1y + 3}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>`;
+      if (pSeat) s += `<text x="${barX + 638}" y="${r1y}" font-size="15.5" font-weight="600" fill="#1e3a5f">${escXml(pSeat)}</text>`;
+      s += `<text x="${barX + 706}" y="${r1y}" font-size="15.5" font-weight="700" fill="#0f172a">วันที่สอบ</text>`;
+      s += `<line x1="${barX + 772}" y1="${r1y + 3}" x2="${barX + barW - 14}" y2="${r1y + 3}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3"/>`;
+      // Row 2: Subject & Teacher
+      const r2y = barY + 50;
+      s += `<text x="${barX + 14}" y="${r2y}" font-size="15" font-weight="700" fill="#0f172a">รายวิชา</text>`;
+      s += `<text x="${barX + 74}" y="${r2y}" font-size="15" fill="#1e293b">${escXml(state.subject.slice(0, 44))}</text>`;
+      s += `<text x="${barX + 588}" y="${r2y}" font-size="15" font-weight="700" fill="#0f172a">ครูผู้สอน</text>`;
+      s += `<text x="${barX + 656}" y="${r2y}" font-size="15" fill="#1e293b">${escXml(opts.teacher)}</text>`;
+
+      // ===== LEFT COLUMN (Dynamic ID/Seat Box hugging exact column count + Score + Instructions) =====
+      const allA5Cols = [...g.idXs, ...g.seatXs];
+      const leftColL = barX;
+      const leftColMaxR = nx(g.colZone.zoneL) - 14;
+      const leftColFullW = leftColMaxR - leftColL;
+      const idTopY = 152;
+      const idBotY = ny(g.idY9) + rId + 14;
+      const blBot = 774;
+
+      if (allA5Cols.length > 0) {
+        const tightBoxR = Math.max(leftColL + 92, nx(allA5Cols[allA5Cols.length - 1]) + rId + 16);
+        const idBoxW = Math.min(leftColFullW, tightBoxR - leftColL);
+        const sideSpace = leftColFullW - idBoxW;
+        // Draw tight ID/Seat box
+        s += `<rect x="${leftColL}" y="${idTopY}" width="${idBoxW.toFixed(1)}" height="${(idBotY - idTopY).toFixed(1)}" rx="9" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>`;
+        if (g.idXs.length) {
+          const idMidX = (nx(g.idXs[0]) + nx(g.idXs[g.idXs.length - 1])) / 2;
+          s += `<text x="${idMidX.toFixed(1)}" y="${idTopY + 21}" text-anchor="middle" font-size="${allA5Cols.length>=8?11.5:13}" font-weight="700" fill="#1e3a5f">รหัส (${opts.idDigits} หลัก)</text>`;
+        }
+        if (g.seatXs.length) {
+          const stMidX = (nx(g.seatXs[0]) + nx(g.seatXs[g.seatXs.length - 1])) / 2;
+          s += `<text x="${stMidX.toFixed(1)}" y="${idTopY + 21}" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a5f">เลขที่</text>`;
+        }
+        if (g.idXs.length && g.seatXs.length) {
+          const splitX = (nx(g.idXs[g.idXs.length - 1]) + nx(g.seatXs[0])) / 2;
+          s += `<line x1="${splitX.toFixed(1)}" y1="${idTopY + 6}" x2="${splitX.toFixed(1)}" y2="${(idBotY - 6).toFixed(1)}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+        }
+        const pIdDigits = opts.idDigits ? (studentObj && studentObj.id ? studentObj.id : '').slice(-opts.idDigits) : '';
+        const pSeatDigits = opts.seatDigits ? (studentObj && studentObj.seatNo ? String(studentObj.seatNo).padStart(opts.seatDigits, '0') : '').slice(-opts.seatDigits) : '';
+        const dBoxY = idTopY + 28, dBoxS = allA5Cols.length >= 9 ? 17 : (allA5Cols.length >= 7 ? 19 : 22);
+        allA5Cols.forEach((u, idx) => {
+          const cx = nx(u);
+          const val = idx < opts.idDigits ? (pIdDigits[idx] || '') : (pSeatDigits[idx - opts.idDigits] || '');
+          s += `<rect x="${(cx - dBoxS/2).toFixed(1)}" y="${dBoxY}" width="${dBoxS}" height="${dBoxS}" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="1.2"/>`;
+          if (val) s += `<text x="${cx.toFixed(1)}" y="${dBoxY + 16}" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">${val}</text>`;
+        });
+        for (let d = 0; d <= 9; d++) {
+          const cy = ny(g.idY0 + (g.idY9 - g.idY0) * d / 9);
+          allA5Cols.forEach(u => {
+            const cx = nx(u);
+            s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rId}" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>`;
+            s += `<text x="${cx.toFixed(1)}" y="${(cy + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">${d}</text>`;
+          });
+        }
+
+        // If Student ID was removed (lots of side space >= 115px), place Score Box cleanly right beside the narrow Seat No box!
+        if (sideSpace >= 115) {
+          const sbX = leftColL + idBoxW + 10;
+          const sbW = leftColMaxR - sbX;
+          const sbH = idBotY - idTopY;
+          s += `<rect x="${sbX.toFixed(1)}" y="${idTopY}" width="${sbW.toFixed(1)}" height="${sbH.toFixed(1)}" rx="9" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>`;
+          s += `<text x="${(sbX + sbW/2).toFixed(1)}" y="${(idTopY + 38).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a5f">คะแนนที่ได้</text>`;
+          s += `<line x1="${(sbX + 22).toFixed(1)}" y1="${(idTopY + sbH*0.56).toFixed(1)}" x2="${(sbX + sbW - 22).toFixed(1)}" y2="${(idTopY + sbH*0.56).toFixed(1)}" stroke="#334155" stroke-width="1.5"/>`;
+          s += `<text x="${(sbX + sbW/2).toFixed(1)}" y="${(idTopY + sbH*0.72).toFixed(1)}" text-anchor="middle" font-size="14.5" fill="#475569">เต็ม ${maxScoreEst} คะแนน</text>`;
+        } else {
+          // Standard stacked Score Box below ID+Seat box
+          const blY = idBotY + 10, scBoxH = 82;
+          s += `<rect x="${leftColL}" y="${blY.toFixed(1)}" width="${leftColFullW.toFixed(1)}" height="${scBoxH}" rx="9" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>`;
+          s += `<text x="${(leftColL + leftColFullW/2).toFixed(1)}" y="${(blY + 22).toFixed(1)}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1e3a5f">คะแนนที่ได้</text>`;
+          s += `<line x1="${(leftColL + 50).toFixed(1)}" y1="${(blY + 52).toFixed(1)}" x2="${(leftColMaxR - 50).toFixed(1)}" y2="${(blY + 52).toFixed(1)}" stroke="#334155" stroke-width="1.4"/>`;
+          s += `<text x="${(leftColL + leftColFullW/2).toFixed(1)}" y="${(blY + 72).toFixed(1)}" text-anchor="middle" font-size="13.5" fill="#475569">เต็ม ${maxScoreEst} คะแนน</text>`;
+        }
+        const instY = sideSpace >= 115 ? (idBotY + 12) : (idBotY + 100);
+        const instH = Math.max(76, blBot - instY);
+        s += `<rect x="${leftColL}" y="${instY.toFixed(1)}" width="${leftColFullW.toFixed(1)}" height="${instH.toFixed(1)}" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>`;
+        s += `<text x="${leftColL + 12}" y="${(instY + 22).toFixed(1)}" font-size="13.5" font-weight="700" fill="#1e3a5f">คำชี้แจงการฝนคำตอบ</text>`;
+        s += `<text x="${leftColL + 12}" y="${(instY + 42).toFixed(1)}" font-size="12" fill="#334155">ใช้ดินสอ 2B ฝนเข้มเต็มวง ห้ามทับจุดมุมดำ</text>`;
+        const ly = instY + instH - 22, rL = 8;
+        s += `<circle cx="${leftColL + 22}" cy="${ly.toFixed(1)}" r="${rL}" fill="#000"/>`;
+        s += `<text x="${leftColL + 35}" y="${(ly + 4.5).toFixed(1)}" font-size="12.5" font-weight="700" fill="#059669">ถูกต้อง</text>`;
+        const wx = leftColL + 128;
+        s += `<circle cx="${wx}" cy="${ly.toFixed(1)}" r="${rL}" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
+        s += `<polyline points="${wx-3.5},${ly} ${wx-0.5},${ly+3} ${wx+4},${ly-3}" fill="none" stroke="#000" stroke-width="1.6"/>`;
+        const wx2 = wx + 22;
+        s += `<circle cx="${wx2}" cy="${ly.toFixed(1)}" r="${rL}" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
+        s += `<line x1="${wx2-3.5}" y1="${ly-3.5}" x2="${wx2+3.5}" y2="${ly+3.5}" stroke="#000" stroke-width="1.6"/>`;
+        s += `<line x1="${wx2+3.5}" y1="${ly-3.5}" x2="${wx2-3.5}" y2="${ly+3.5}" stroke="#000" stroke-width="1.6"/>`;
+        const wx3 = wx2 + 22;
+        s += `<circle cx="${wx3}" cy="${ly.toFixed(1)}" r="${rL}" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
+        s += `<path d="M ${wx3} ${ly-rL} A ${rL} ${rL} 0 0 0 ${wx3} ${ly+rL} Z" fill="#000"/>`;
+        s += `<text x="${wx3 + 14}" y="${(ly + 4.5).toFixed(1)}" font-size="12.5" font-weight="700" fill="#dc2626">ไม่ถูกต้อง</text>`;
+      } else {
+        // Both ID and Seat removed: show Score Box & Instructions cleanly on the left
+        const scBoxH = 140;
+        s += `<rect x="${leftColL}" y="${idTopY}" width="${leftColFullW.toFixed(1)}" height="${scBoxH}" rx="9" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>`;
+        s += `<text x="${(leftColL + leftColFullW/2).toFixed(1)}" y="${idTopY + 34}" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a5f">คะแนนที่ได้</text>`;
+        s += `<line x1="${(leftColL + 44).toFixed(1)}" y1="${idTopY + 86}" x2="${(leftColMaxR - 44).toFixed(1)}" y2="${idTopY + 86}" stroke="#334155" stroke-width="1.5"/>`;
+        s += `<text x="${(leftColL + leftColFullW/2).toFixed(1)}" y="${idTopY + 118}" text-anchor="middle" font-size="15" fill="#475569">เต็ม ${maxScoreEst} คะแนน</text>`;
+        const instY = idTopY + scBoxH + 14;
+        const instH = blBot - instY;
+        s += `<rect x="${leftColL}" y="${instY}" width="${leftColFullW.toFixed(1)}" height="${instH}" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>`;
+        s += `<text x="${leftColL + 14}" y="${instY + 28}" font-size="14.5" font-weight="700" fill="#1e3a5f">คำชี้แจงการฝนคำตอบ</text>`;
+        s += `<text x="${leftColL + 14}" y="${instY + 54}" font-size="13" fill="#334155">ใช้ดินสอ 2B ฝนเข้มเต็มวง</text>`;
+        s += `<text x="${leftColL + 14}" y="${instY + 76}" font-size="13" fill="#334155">ห้ามขีดเขียนทับจุดสี่เหลี่ยมดำ 4 มุม</text>`;
+      }
+
+      // Optional Top-Right Strip (Exam Set A/B/C/D and/or Subjective 0-10)
+      if (opts.showSet || opts.showSubj) {
+        const optY = ny(g.setY);
+        const optL = nx(g.colZone.zoneL);
+        const optR = nx(g.colZone.zoneR);
+        s += `<rect x="${optL.toFixed(1)}" y="${(optY - 19).toFixed(1)}" width="${(optR - optL).toFixed(1)}" height="38" rx="8" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>`;
+        if (opts.showSet) {
+          s += `<text x="${(optL + 10).toFixed(1)}" y="${(optY + 5).toFixed(1)}" font-size="13.5" font-weight="700" fill="#1e3a5f">ชุดข้อสอบ:</text>`;
+          g.setXs.forEach((u, idx) => {
+            const cx = nx(u);
+            s += `<circle cx="${cx.toFixed(1)}" cy="${optY.toFixed(1)}" r="12.5" fill="#fff" stroke="#1e293b" stroke-width="1.5"/>`;
+            s += `<text x="${cx.toFixed(1)}" y="${(optY + 4.5).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">${SETS[idx]}</text>`;
+          });
+        }
+        if (opts.showSubj) {
+          s += `<text x="${(nx(g.subjXs[0]) - 64).toFixed(1)}" y="${(optY + 5).toFixed(1)}" font-size="13" font-weight="700" fill="#1e3a5f">อัตนัย:</text>`;
+          g.subjXs.forEach((u, d) => {
+            const cx = nx(u);
+            s += `<circle cx="${cx.toFixed(1)}" cy="${optY.toFixed(1)}" r="11" fill="#fff" stroke="#1e293b" stroke-width="1.4"/>`;
+            s += `<text x="${cx.toFixed(1)}" y="${(optY + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">${d}</text>`;
+          });
+        }
+      }
+
+      // ===== RIGHT ZONE: 2 / 3 / 4 COLUMN ANSWER TABLE (UP TO 60 QUESTIONS!) =====
+      const rA5 = Math.round(g.radiusNorm * g.fw);
+      const rowStepPx = g.stepY * g.fh;
+      const hdrH = 29;
+      const firstRowTop = ny(g.ansY0) - rowStepPx / 2;
+      const hdrY = firstRowTop - hdrH;
+      const colBotY = ny(g.ansY0 + (g.rowsPerCol - 1) * g.stepY) + rowStepPx / 2 + 4;
+
+      g.colChoiceXs.forEach((xs, ci) => {
+        if (ci * g.rowsPerCol + 1 > opts.numQ) return;
+        const xL = nx(g.colZone.zoneL + ci * (g.colZone.colW + g.colZone.colGap));
+        const xR = xL + g.colZone.colW * g.fw;
+        const colW = xR - xL;
+        const numX = (xL + (nx(xs[0]) - rA5)) / 2;
+        const numSplitX = nx(xs[0]) - rA5 - 5;
+
+        // 5-row alternating block shading (Exact Image 2 style!)
+        for (let blk = 0; blk < Math.ceil(g.rowsPerCol / 5); blk++) {
+          const rStart = blk * 5, rEnd = Math.min(g.rowsPerCol, (blk + 1) * 5);
+          const by0 = firstRowTop + rStart * rowStepPx, by1 = firstRowTop + rEnd * rowStepPx;
+          if (blk % 2 === 1) {
+            s += `<rect x="${(xL + 1).toFixed(1)}" y="${by0.toFixed(1)}" width="${(colW - 2).toFixed(1)}" height="${(by1 - by0).toFixed(1)}" fill="#f1f5f9"/>`;
+          }
+          if (rEnd < g.rowsPerCol) {
+            s += `<line x1="${xL.toFixed(1)}" y1="${by1.toFixed(1)}" x2="${xR.toFixed(1)}" y2="${by1.toFixed(1)}" stroke="#cbd5e1" stroke-width="1"/>`;
+          }
+        }
+        // Navy Header Strip
+        s += `<rect x="${xL.toFixed(1)}" y="${hdrY.toFixed(1)}" width="${colW.toFixed(1)}" height="${hdrH}" rx="7" fill="#1e3a5f"/>`;
+        s += `<rect x="${xL.toFixed(1)}" y="${(hdrY + hdrH - 8).toFixed(1)}" width="${colW.toFixed(1)}" height="8" fill="#1e3a5f"/>`;
+        s += `<line x1="${numSplitX.toFixed(1)}" y1="${hdrY.toFixed(1)}" x2="${numSplitX.toFixed(1)}" y2="${(hdrY + hdrH).toFixed(1)}" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>`;
+        const ty = hdrY + hdrH * 0.68;
+        s += `<text x="${numX.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="${g.cols===4?12.5:14.5}" font-weight="700" fill="#ffffff">ข้อ</text>`;
+        xs.forEach((u, idx) => {
+          s += `<text x="${nx(u).toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="${g.cols===4?13:15}" font-weight="700" fill="#ffffff">${chLabels[idx]}</text>`;
+        });
+        // Crisp dark border
+        s += `<rect x="${xL.toFixed(1)}" y="${hdrY.toFixed(1)}" width="${colW.toFixed(1)}" height="${(colBotY - hdrY).toFixed(1)}" rx="8" fill="none" stroke="#0f172a" stroke-width="1.7"/>`;
+      });
+
+      g.items.forEach(item => {
+        const cy = ny(item.y);
+        const xL = nx(g.colZone.zoneL + item.col * (g.colZone.colW + g.colZone.colGap));
+        const numX = (xL + (nx(item.xs[0]) - rA5)) / 2;
+        s += `<text x="${numX.toFixed(1)}" y="${(cy + 4.8).toFixed(1)}" text-anchor="middle" font-size="${g.cols===4?13.5:15.5}" font-weight="700" fill="#0f172a">${item.q}</text>`;
+        item.xs.forEach((u, idx) => {
+          const cx = nx(u);
+          s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rA5}" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>`;
+          s += `<text x="${cx.toFixed(1)}" y="${(cy + 4.2).toFixed(1)}" text-anchor="middle" font-size="${g.cols===4?11.5:13}" font-weight="600" fill="#334155">${chLabels[idx]}</text>`;
+        });
+      });
+
+      s += `<text x="${cxMid}" y="${g.H - 12}" text-anchor="middle" font-size="12.5" fill="#64748b">กระดาษคำตอบ OMR A5 แนวนอน ${opts.numQ} ข้อ ${opts.numCh} ตัวเลือก (${chLabels[0]}–${chLabels[chLabels.length-1]}) | พิมพ์ A4 แนวตั้ง 100% แล้วตัดแบ่งครึ่ง</text>`;
+      return s;
+    }
+
+
+    // 4 Corner Black Fiducial Squares (Exact calibrated centers)
+    [[g.fx0, g.fy0], [g.fx0 + g.fw, g.fy0], [g.fx0, g.fy0 + g.fh], [g.fx0 + g.fw, g.fy0 + g.fh]].forEach(([cx, cy]) => {
+      s += `<rect x="${cx - fSize/2}" y="${cy - fSize/2}" width="${fSize}" height="${fSize}" fill="#000000"/>`;
+    });
+
+    // ===== CENTERED HEADER (Like Image 2) =====
+    const centerX = g.W / 2;
+    const hasLogo = opts.showLogo && state.logoDataUrl;
+    if (hasLogo) {
+      const ls = isA5 ? 50 : 72;
+      s += `<image href="${state.logoDataUrl}" x="${g.fx0 + (isA5 ? 26 : 44)}" y="${isA5 ? 26 : 42}" width="${ls}" height="${ls}" preserveAspectRatio="xMidYMid meet"/>`;
+    }
+    if (opts.showQr) {
+      const qs = isA5 ? 46 : 64;
+      s += drawMiniQrTag(g.fx0 + g.fw - qs - (isA5 ? 26 : 44), isA5 ? 28 : 44, qs, `${state.subject}|${opts.numQ}|${opts.numCh}|${opts.mode}`);
+    }
+    s += `<text x="${centerX}" y="${isA5 ? 58 : 82}" text-anchor="middle" font-size="${isA5 ? 21 : 28}" font-weight="700" fill="#0f172a">${escXml(opts.school)}</text>`;
+    s += `<text x="${centerX}" y="${isA5 ? 84 : 118}" text-anchor="middle" font-size="${isA5 ? 16.5 : 23}" font-weight="700" fill="#1e3a5f">${escXml(opts.title)}</text>`;
+
+    // ===== UPPER SECTION COORDINATES (Strictly Aligned — Zero Spillover!) =====
+    const topBoxY = isA5 ? 104 : 158;
+    const idBotY = ny(g.idY9) + rId + (isA5 ? 14 : 20); // Guaranteed below row 9!
+    const upperH = idBotY - topBoxY;
+
+    const allA4Cols = [...g.idXs, ...g.seatXs];
+    const hasIdBox = allA4Cols.length > 0;
+    const leftX = g.fx0 - 18;
+    const rightEdge = g.fx0 + g.fw + 12;
+    const idBoxRight = hasIdBox ? (nx(allA4Cols[allA4Cols.length - 1]) + rId + 16) : rightEdge;
+    const idBoxLeft = hasIdBox ? Math.min(idBoxRight - 108, nx(allA4Cols[0]) - rId - 16) : (rightEdge + 24);
+    const leftW = hasIdBox ? (idBoxLeft - leftX - 20) : (rightEdge - leftX);
+
+    // 1) Top-Left Student Info Box (slightly taller so set row fits comfortably inside!)
+    const infoBoxH = Math.round(upperH * 0.46);
+    s += `<rect x="${leftX}" y="${topBoxY}" width="${leftW.toFixed(1)}" height="${infoBoxH}" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="${isA5 ? 1.6 : 2}"/>`;
+
+    const lx = leftX + (isA5 ? 14 : 22);
+    const rx = leftX + leftW - (isA5 ? 14 : 22);
+    const fnt = isA5 ? 15 : 21;
+    const pName = studentObj ? studentObj.name : '';
+    const pCls = studentObj ? studentObj.classroom : (opts.sub || 'ม.4');
+    const pSeat = studentObj ? studentObj.seatNo : '';
+
+    // Line 1: ชื่อ-สกุล
+    const l1y = topBoxY + (isA5 ? 30 : 46);
+    s += `<text x="${lx}" y="${l1y}" font-size="${fnt}" font-weight="700" fill="#0f172a">ชื่อ–สกุล</text>`;
+    const nameLineX = lx + (isA5 ? 64 : 92);
+    s += `<line x1="${nameLineX}" y1="${l1y + 3}" x2="${rx.toFixed(1)}" y2="${l1y + 3}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3,4"/>`;
+    if (pName) s += `<text x="${nameLineX + 6}" y="${l1y}" font-size="${fnt}" font-weight="600" fill="#1e3a5f">${escXml(pName)}</text>`;
+
+    // Line 2: ชั้น ... / ... เลขที่ ... วันที่สอบ ...
+    const l2y = topBoxY + (isA5 ? 64 : 96);
+    s += `<text x="${lx}" y="${l2y}" font-size="${fnt}" font-weight="700" fill="#0f172a">ชั้น ${escXml(pCls)} /</text>`;
+    const roomX1 = lx + (isA5 ? 74 : 106), roomX2 = roomX1 + (isA5 ? 48 : 82);
+    s += `<line x1="${roomX1}" y1="${l2y + 3}" x2="${roomX2}" y2="${l2y + 3}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3,4"/>`;
+    const seatLblX = roomX2 + (isA5 ? 12 : 20);
+    s += `<text x="${seatLblX}" y="${l2y}" font-size="${fnt}" font-weight="700" fill="#0f172a">เลขที่</text>`;
+    const seatX1 = seatLblX + (isA5 ? 40 : 58), seatX2 = seatX1 + (isA5 ? 50 : 88);
+    s += `<line x1="${seatX1}" y1="${l2y + 3}" x2="${seatX2}" y2="${l2y + 3}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3,4"/>`;
+    if (pSeat) s += `<text x="${seatX1 + 8}" y="${l2y}" font-size="${fnt}" font-weight="600" fill="#1e3a5f">${escXml(pSeat)}</text>`;
+    if (!isA5) {
+      const dtLblX = seatX2 + 20;
+      s += `<text x="${dtLblX}" y="${l2y}" font-size="${fnt}" font-weight="700" fill="#0f172a">วันที่สอบ</text>`;
+      s += `<line x1="${dtLblX + 86}" y1="${l2y + 3}" x2="${rx.toFixed(1)}" y2="${l2y + 3}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3,4"/>`;
+    }
+
+    // Line 3: ครูผู้สอน (or ชุดข้อสอบ if toggled ON — strictly inside Info Card!)
+    const l3y = topBoxY + 150;
+    if (opts.showSet) {
+      const sy = ny(g.setY);
+      s += `<text x="${lx}" y="${(sy + 6).toFixed(1)}" font-size="${fnt}" font-weight="700" fill="#0f172a">ชุดข้อสอบ</text>`;
+      g.setXs.forEach((u, idx) => {
+        const cx = Math.min(rx - 22, nx(u));
+        s += `<circle cx="${cx.toFixed(1)}" cy="${sy.toFixed(1)}" r="15.5" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>`;
+        s += `<text x="${cx.toFixed(1)}" y="${(sy + 5.5).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">${SETS[idx]}</text>`;
+      });
+    } else {
+      s += `<text x="${lx}" y="${l3y}" font-size="${fnt}" font-weight="700" fill="#0f172a">ครูผู้สอน</text>`;
+      s += `<text x="${lx + (isA5 ? 68 : 98)}" y="${l3y}" font-size="${fnt}" font-weight="500" fill="#1e293b">${escXml(opts.teacher)}</text>`;
+    }
+
+    // 2) Bottom-Left Split: Instructions Card (Left) + Score Card (Right) — Exact Image 2!
+    const botRowY = topBoxY + infoBoxH + (isA5 ? 12 : 20);
+    const botRowH = idBotY - botRowY;
+    const scoreW = isA5 ? 118 : 176;
+    const gapMid = isA5 ? 10 : 18;
+    const instW = leftW - scoreW - gapMid;
+
+    // Instructions Card
+    s += `<rect x="${leftX}" y="${botRowY}" width="${instW.toFixed(1)}" height="${botRowH.toFixed(1)}" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>`;
+    s += `<text x="${leftX + (isA5 ? 12 : 18)}" y="${botRowY + (isA5 ? 24 : 34)}" font-size="${isA5 ? 13.5 : 19}" font-weight="700" fill="#1e3a5f">คำชี้แจงการฝนคำตอบ (สำหรับสแกนตรวจ)</text>`;
+    s += `<text x="${leftX + (isA5 ? 12 : 18)}" y="${botRowY + (isA5 ? 45 : 64)}" font-size="${isA5 ? 12 : 17}" fill="#334155">ใช้ดินสอดำ 2B ฝนให้เข้มเต็มวงกลม หากแก้ไขให้ลบ</text>`;
+    s += `<text x="${leftX + (isA5 ? 12 : 18)}" y="${botRowY + (isA5 ? 63 : 90)}" font-size="${isA5 ? 12 : 17}" fill="#334155">ให้สะอาด ห้ามขีดเขียนทับจุดสี่เหลี่ยมสีดำมุมกระดาษ</text>`;
+
+    // Visual Legend: Solid dot ถูกต้อง | Check, Cross, Half-filled ไม่ถูกต้อง
+    const legY = botRowY + botRowH - (isA5 ? 20 : 30);
+    const rLeg = isA5 ? 7.5 : 11;
+    const legX = leftX + (isA5 ? 20 : 30);
+    // Correct (filled)
+    s += `<circle cx="${legX}" cy="${legY}" r="${rLeg}" fill="#000000"/>`;
+    s += `<text x="${legX + rLeg + 7}" y="${legY + (isA5 ? 4.5 : 6)}" font-size="${isA5 ? 12.5 : 17}" font-weight="700" fill="#059669">ถูกต้อง</text>`;
+    // Wrong examples
+    const wx = leftX + instW * (isA5 ? 0.45 : 0.48);
+    const wGap = isA5 ? 20 : 30;
+    // Check inside circle
+    s += `<circle cx="${wx}" cy="${legY}" r="${rLeg}" fill="#fff" stroke="#000" stroke-width="1.6"/>`;
+    s += `<polyline points="${wx-rLeg*0.45},${legY} ${wx-rLeg*0.1},${legY+rLeg*0.4} ${wx+rLeg*0.5},${legY-rLeg*0.4}" fill="none" stroke="#000" stroke-width="1.8"/>`;
+    // X inside circle
+    const wx2 = wx + wGap;
+    s += `<circle cx="${wx2}" cy="${legY}" r="${rLeg}" fill="#fff" stroke="#000" stroke-width="1.6"/>`;
+    s += `<line x1="${wx2-rLeg*0.4}" y1="${legY-rLeg*0.4}" x2="${wx2+rLeg*0.4}" y2="${legY+rLeg*0.4}" stroke="#000" stroke-width="1.8"/>`;
+    s += `<line x1="${wx2+rLeg*0.4}" y1="${legY-rLeg*0.4}" x2="${wx2-rLeg*0.4}" y2="${legY+rLeg*0.4}" stroke="#000" stroke-width="1.8"/>`;
+    // Half-filled circle
+    const wx3 = wx + wGap * 2;
+    s += `<circle cx="${wx3}" cy="${legY}" r="${rLeg}" fill="#fff" stroke="#000" stroke-width="1.6"/>`;
+    s += `<path d="M ${wx3} ${legY-rLeg} A ${rLeg} ${rLeg} 0 0 0 ${wx3} ${legY+rLeg} Z" fill="#000"/>`;
+    s += `<text x="${wx3 + rLeg + 7}" y="${legY + (isA5 ? 4.5 : 6)}" font-size="${isA5 ? 12.5 : 17}" font-weight="700" fill="#dc2626">ไม่ถูกต้อง</text>`;
+
+    // Score Box (Right of Instructions)
+    const scX = leftX + instW + gapMid;
+    s += `<rect x="${scX.toFixed(1)}" y="${botRowY}" width="${scoreW}" height="${botRowH.toFixed(1)}" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="${isA5 ? 1.6 : 2}"/>`;
+    s += `<text x="${(scX + scoreW/2).toFixed(1)}" y="${botRowY + (isA5 ? 26 : 36)}" text-anchor="middle" font-size="${isA5 ? 14 : 19}" font-weight="700" fill="#1e3a5f">คะแนนที่ได้</text>`;
+    const scLineY = botRowY + botRowH * 0.62;
+    s += `<line x1="${(scX + (isA5 ? 16 : 26)).toFixed(1)}" y1="${scLineY.toFixed(1)}" x2="${(scX + scoreW - (isA5 ? 16 : 26)).toFixed(1)}" y2="${scLineY.toFixed(1)}" stroke="#334155" stroke-width="1.5"/>`;
+    s += `<text x="${(scX + scoreW/2).toFixed(1)}" y="${(botRowY + botRowH - (isA5 ? 14 : 22)).toFixed(1)}" text-anchor="middle" font-size="${isA5 ? 12.5 : 17}" fill="#475569">เต็ม ${maxScoreEst} คะแนน</text>`;
+
+    // 3) Upper-Right Student ID & Seat No Box (Compact & Supports 0–10 ID Digits!)
+    if (hasIdBox) {
+      const idBoxW = idBoxRight - idBoxLeft;
+      s += `<rect x="${idBoxLeft.toFixed(1)}" y="${topBoxY}" width="${idBoxW.toFixed(1)}" height="${upperH.toFixed(1)}" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>`;
+      if (g.idXs.length) {
+        const idMidX = (nx(g.idXs[0]) + nx(g.idXs[g.idXs.length - 1])) / 2;
+        s += `<text x="${idMidX.toFixed(1)}" y="${topBoxY + 30}" text-anchor="middle" font-size="${allA4Cols.length>=9?15:17.5}" font-weight="700" fill="#1e3a5f">รหัสนักเรียน (${opts.idDigits} หลัก)</text>`;
+      }
+      if (g.seatXs.length) {
+        const stMidX = (nx(g.seatXs[0]) + nx(g.seatXs[g.seatXs.length - 1])) / 2;
+        s += `<text x="${stMidX.toFixed(1)}" y="${topBoxY + 30}" text-anchor="middle" font-size="${allA4Cols.length>=9?15:17.5}" font-weight="700" fill="#1e3a5f">เลขที่</text>`;
+      }
+      if (g.idXs.length && g.seatXs.length) {
+        const splitX = (nx(g.idXs[g.idXs.length - 1]) + nx(g.seatXs[0])) / 2;
+        s += `<line x1="${splitX.toFixed(1)}" y1="${topBoxY + 8}" x2="${splitX.toFixed(1)}" y2="${(idBotY - 8).toFixed(1)}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+      }
+
+      const pIdDigits = opts.idDigits ? (studentObj && studentObj.id ? studentObj.id : '').slice(-opts.idDigits) : '';
+      const pSeatDigits = opts.seatDigits ? (studentObj && studentObj.seatNo ? String(studentObj.seatNo).padStart(opts.seatDigits, '0') : '').slice(-opts.seatDigits) : '';
+      const boxY = topBoxY + 42;
+      const boxW = allA4Cols.length >= 10 ? 25 : (allA4Cols.length >= 8 ? 28 : 31);
+      const boxH = 32;
+      allA4Cols.forEach((u, idx) => {
+        const cx = nx(u);
+        const val = idx < opts.idDigits ? (pIdDigits[idx] || '') : (pSeatDigits[idx - opts.idDigits] || '');
+        s += `<rect x="${(cx - boxW/2).toFixed(1)}" y="${boxY}" width="${boxW}" height="${boxH}" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="1.35"/>`;
+        if (val) s += `<text x="${cx.toFixed(1)}" y="${boxY + 23}" text-anchor="middle" font-size="${boxW>=28?19:16}" font-weight="700" fill="#0f172a">${val}</text>`;
+      });
+      for (let d = 0; d <= 9; d++) {
+        const cy = ny(g.idY0 + (g.idY9 - g.idY0) * d / 9);
+        allA4Cols.forEach(u => {
+          const cx = nx(u);
+          s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rId}" fill="#ffffff" stroke="#1e293b" stroke-width="1.55"/>`;
+          s += `<text x="${cx.toFixed(1)}" y="${(cy + (rId>=13?5.2:4.4)).toFixed(1)}" text-anchor="middle" font-size="${rId>=13?14:12}" font-weight="600" fill="#0f172a">${d}</text>`;
+        });
+      }
+    }
+
+    // Optional Subjective Score Strip (0-10) — Cleanly positioned in its own gap above Answer Grid
+    if (opts.showSubj) {
+      const sy = ny(g.subjY);
+      const sh = isA5 ? 36 : 46;
+      s += `<rect x="${leftX}" y="${(sy - sh/2).toFixed(1)}" width="${(idBoxRight - leftX).toFixed(1)}" height="${sh}" rx="8" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>`;
+      s += `<text x="${leftX + (isA5 ? 12 : 18)}" y="${(sy + (isA5 ? 4.5 : 6)).toFixed(1)}" font-size="${isA5 ? 12.5 : 17}" font-weight="700" fill="#1e3a5f">อัตนัย (ครู):</text>`;
+      g.subjXs.forEach((u, d) => {
+        const cx = nx(u);
+        s += `<circle cx="${cx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${isA5 ? 11.5 : 15}" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>`;
+        s += `<text x="${cx.toFixed(1)}" y="${(sy + (isA5 ? 4 : 5)).toFixed(1)}" text-anchor="middle" font-size="${isA5 ? 11 : 14.5}" font-weight="600" fill="#0f172a">${d}</text>`;
+      });
+    }
+
+    // ===== ANSWER TABLE (EXACT IMAGE-2 STYLE: 5-ROW BLOCK SHADING + NAVY HEADER + CRISP BORDER) =====
+    const rowStepPx = g.stepY * g.fh;
+    const hdrBarH = isA5 ? 30 : 42;
+    const firstRowTop = ny(g.ansY0) - rowStepPx / 2;
+    const hdrBarY = firstRowTop - hdrBarH;
+    const colBotY = ny(g.ansY0 + (g.rowsPerCol - 1) * g.stepY) + rowStepPx / 2 + (isA5 ? 4 : 6);
+
+    g.colChoiceXs.forEach((xs, ci) => {
+      if (ci * g.rowsPerCol + 1 > opts.numQ) return;
+      const numX = nx(xs[0]) - (isA5 ? 34 : (g.cols === 3 ? 40 : 62));
+      const xL = (ci === 0 && g.cols === 2) ? leftX : (numX - (isA5 ? 24 : 36));
+      const xR = (ci === g.colChoiceXs.length - 1 && g.cols === 2) ? idBoxRight : (nx(xs[xs.length - 1]) + rAns + (isA5 ? 16 : 26));
+      const colW = xR - xL;
+      const numSplitX = (numX + nx(xs[0]) - rAns) / 2;
+
+      // 5-row alternating block background (1-5 white, 6-10 soft #f1f5f9, 11-15 white, 16-20 soft #f1f5f9)
+      for (let blk = 0; blk < Math.ceil(g.rowsPerCol / 5); blk++) {
+        const rStart = blk * 5;
+        const rEnd = Math.min(g.rowsPerCol, (blk + 1) * 5);
+        const by0 = firstRowTop + rStart * rowStepPx;
+        const by1 = firstRowTop + rEnd * rowStepPx;
+        if (blk % 2 === 1) {
+          s += `<rect x="${(xL + 1).toFixed(1)}" y="${by0.toFixed(1)}" width="${(colW - 2).toFixed(1)}" height="${(by1 - by0).toFixed(1)}" fill="#f1f5f9"/>`;
+        }
+        if (rEnd < g.rowsPerCol) {
+          s += `<line x1="${xL.toFixed(1)}" y1="${by1.toFixed(1)}" x2="${xR.toFixed(1)}" y2="${by1.toFixed(1)}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+        }
+      }
+
+      // Solid Navy Header Strip
+      s += `<rect x="${xL.toFixed(1)}" y="${hdrBarY.toFixed(1)}" width="${colW.toFixed(1)}" height="${hdrBarH}" rx="8" fill="#1e3a5f"/>`;
+      s += `<rect x="${xL.toFixed(1)}" y="${(hdrBarY + hdrBarH - 10).toFixed(1)}" width="${colW.toFixed(1)}" height="10" fill="#1e3a5f"/>`;
+      // Subtle white vertical separator after ข้อ in header
+      s += `<line x1="${numSplitX.toFixed(1)}" y1="${hdrBarY.toFixed(1)}" x2="${numSplitX.toFixed(1)}" y2="${(hdrBarY + hdrBarH).toFixed(1)}" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>`;
+
+      const ty = hdrBarY + hdrBarH * 0.67;
+      s += `<text x="${numX.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="${isA5 ? 15 : 20}" font-weight="700" fill="#ffffff">ข้อ</text>`;
+      xs.forEach((u, idx) => {
+        s += `<text x="${nx(u).toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="${isA5 ? 15.5 : 20.5}" font-weight="700" fill="#ffffff">${chLabels[idx]}</text>`;
+      });
+
+      // Outer Crisp Dark Rounded Border for the Column
+      s += `<rect x="${xL.toFixed(1)}" y="${hdrBarY.toFixed(1)}" width="${colW.toFixed(1)}" height="${(colBotY - hdrBarY).toFixed(1)}" rx="9" fill="none" stroke="#0f172a" stroke-width="${isA5 ? 1.8 : 2.2}"/>`;
+    });
+
+    // Answer Bubbles & Crisp Question Numbers
+    g.items.forEach(item => {
+      const cy = ny(item.y);
+      const numX = nx(item.xs[0]) - (isA5 ? 34 : (g.cols === 3 ? 40 : 62));
+      s += `<text x="${numX.toFixed(1)}" y="${(cy + (isA5 ? 5.5 : 7)).toFixed(1)}" text-anchor="middle" font-size="${isA5 ? 16 : 21}" font-weight="700" fill="#0f172a">${item.q}</text>`;
+      item.xs.forEach((u, idx) => {
+        const cx = nx(u);
+        s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rAns}" fill="#ffffff" stroke="#0f172a" stroke-width="${isA5 ? 1.65 : 2}"/>`;
+        s += `<text x="${cx.toFixed(1)}" y="${(cy + (isA5 ? 5 : 6.5)).toFixed(1)}" text-anchor="middle" font-size="${isA5 ? 13 : (g.cols===3?15:18)}" font-weight="600" fill="#334155">${chLabels[idx]}</text>`;
+      });
+    });
+
+    // Clean Footer (Matches Image 2)
+    s += `<text x="${centerX}" y="${g.H - (isA5 ? 16 : 28)}" text-anchor="middle" font-size="${isA5 ? 12 : 16}" fill="#64748b">แบบฟอร์มกระดาษคำตอบ OMR ${opts.numQ} ข้อ ${opts.numCh} ตัวเลือก (${chLabels[0]}–${chLabels[chLabels.length-1]}) | กรุณาอย่ายับหรือพับกระดาษคำตอบ</text>`;
+    return s;
+  }
+
+  function getSheetOptions() {
+    const mode = state.sheetMode || 'a4';
+    const maxQ = 60;
+    const rawQ = parseInt(document.getElementById('shCount').value, 10) || 40;
+    const numQ = Math.max(5, Math.min(maxQ, rawQ));
+    return {
+      mode, numQ,
+      numCh: parseInt(document.getElementById('shChoices').value, 10) || 5,
+      idDigits: parseInt(document.getElementById('shIdDigits').value, 10),
+      seatDigits: parseInt(document.getElementById('shSeatDigits').value, 10),
+      school: document.getElementById('shSchool').value.trim() || 'โรงเรียนรมย์บุรีพิทยาคม รัชมังคลาภิเษก',
+      title: document.getElementById('shTitle').value.trim() || 'กระดาษคำตอบแบบทดสอบกลางภาค ภาคเรียนที่ 2 ปีการศึกษา 2569',
+      teacher: document.getElementById('shTeacher').value.trim() || 'นายกิตติพิชญ์ มุลเมืองแสน',
+      sub: document.getElementById('shSub').value.trim(),
+      showSet: document.getElementById('optShowSet').checked,
+      showSubj: document.getElementById('optShowSubj').checked,
+      showQr: document.getElementById('optShowQr').checked,
+      showLogo: document.getElementById('optShowLogo').checked,
+      prefill: document.getElementById('optPrefillRoster').checked
+    };
+  }
+
+  function buildPageSvg(opts, stu1, stu2) {
+    if (opts.mode === 'a5') {
+      // A4 Portrait (1191 x 1684) stacked with TWO A5 Landscape sheets (top + bottom) + crisp horizontal cut line!
+      let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1191 1684" width="1191" height="1684" style="background:#fff;font-family:Sarabun,Prompt,sans-serif">`;
+      svg += `<rect width="1191" height="1684" fill="#ffffff"/>`;
+      svg += `<g transform="translate(0,0)">${renderPanelInnerSvg(opts, stu1)}</g>`;
+      svg += `<g transform="translate(0,842)">${renderPanelInnerSvg(opts, stu2)}</g>`;
+      // Clean horizontal center cut line (no scissors icon)
+      svg += `<line x1="0" y1="842" x2="1191" y2="842" stroke="#64748b" stroke-width="1.8" stroke-dasharray="10,8"/>`;
+      svg += `<rect x="492" y="831" width="207" height="22" rx="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>`;
+      svg += `<text x="595.5" y="846" text-anchor="middle" font-size="12" font-weight="600" fill="#475569">ตัดตามเส้นประ (แบ่งครึ่ง A5 แนวนอน)</text>`;
+      svg += `</svg>`;
+      return svg;
+    }
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1191 1684" width="1191" height="1684" style="background:#fff;font-family:Sarabun,Prompt,sans-serif">`;
+    svg += `<rect width="1191" height="1684" fill="#ffffff"/>`;
+    svg += renderPanelInnerSvg(opts, stu1);
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function updatePresetButtons() {
+    const mode = state.sheetMode || 'a4';
+    const maxQ = 60;
+    const presets = [10, 20, 30, 40, 50, 60];
+    document.getElementById('shCount').max = maxQ;
+    if (+document.getElementById('shCount').value > maxQ) document.getElementById('shCount').value = maxQ;
+    document.getElementById('shCountHint').textContent = mode === 'a5' ? 'A5 แนวนอน (2 ชุด/A4): 5–60 ข้อ' : 'A4 เต็มแผ่น: 5–60 ข้อ';
+    const curQ = +document.getElementById('shCount').value;
+    document.getElementById('presetBtns').innerHTML = presets.map(q =>
+      `<button type="button" class="btn-sm preset-btn ${curQ===q?'active':''}" data-q="${q}">${q} ข้อ</button>`
+    ).join('');
+    document.querySelectorAll('.preset-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.getElementById('shCount').value = b.dataset.q;
+        updatePresetButtons(); renderSheetPreview();
+      });
+    });
+    document.getElementById('dynamicPageStyle').textContent = '@page{size:A4 portrait;margin:0}';
+  }
+
+  function renderSheetPreview() {
+    const opts = getSheetOptions();
+    const stage = document.getElementById('sheetStage');
+    const clsSel = document.getElementById('prefillClassSelect').value;
+    const stuList = opts.prefill
+      ? state.roster.filter(r => !clsSel || r.classroom === clsSel)
+      : [];
+    const pages = [];
+    if (opts.prefill && stuList.length) {
+      if (opts.mode === 'a5') {
+        for (let i = 0; i < Math.min(stuList.length, 40); i += 2) {
+          pages.push(buildPageSvg(opts, stuList[i], stuList[i + 1] || null));
+        }
+      } else {
+        stuList.slice(0, 40).forEach(st => pages.push(buildPageSvg(opts, st, null)));
+      }
+      document.getElementById('prefillInfo').textContent = `กำลังแสดง ${pages.length} แผ่น (${stuList.length} คน)`;
+    } else {
+      pages.push(buildPageSvg(opts, null, null));
+      document.getElementById('prefillInfo').textContent = state.roster.length ? `พร้อมพิมพ์จาก Roster ${state.roster.length} คน` : 'เพิ่มรายชื่อในแท็บวิเคราะห์ > Roster ก่อน';
+    }
+    stage.innerHTML = pages.map(svg => `<div class="sheet-page" style="max-width:660px">${svg}</div>`).join('');
+    state.sheetSchool = opts.school; state.sheetTitle = opts.title; state.sheetSub = opts.sub; state.sheetTeacher = opts.teacher;
+    persist();
+  }
+
+  /* ===== OMR CV ENGINE ===== */
+  function solveHomography(src, dst) {
+    const A = [];
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = src[i], [X, Y] = dst[i];
+      A.push([x, y, 1, 0, 0, 0, -X*x, -X*y, X]);
+      A.push([0, 0, 0, x, y, 1, -Y*x, -Y*y, Y]);
+    }
+    for (let i = 0; i < 8; i++) {
+      let maxR = i;
+      for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[maxR][i])) maxR = r;
+      [A[i], A[maxR]] = [A[maxR], A[i]];
+      const div = A[i][i] || 1e-9;
+      for (let c = i; c < 9; c++) A[i][c] /= div;
+      for (let r = 0; r < 8; r++) {
+        if (r === i) continue;
+        const f = A[r][i];
+        for (let c = i; c < 9; c++) A[r][c] -= f * A[i][c];
+      }
+    }
+    return [A[0][8], A[1][8], A[2][8], A[3][8], A[4][8], A[5][8], A[6][8], A[7][8], 1];
+  }
+  function applyH(H, u, v) {
+    const w = H[6]*u + H[7]*v + H[8];
+    return [(H[0]*u + H[1]*v + H[2]) / w, (H[3]*u + H[4]*v + H[5]) / w];
+  }
+  function findCornerFiducial(gray, W, H, rx0, ry0, rx1, ry1) {
+    const x0 = Math.max(2, Math.floor(rx0 * W)), x1 = Math.min(W - 3, Math.floor(rx1 * W));
+    const y0 = Math.max(2, Math.floor(ry0 * H)), y1 = Math.min(H - 3, Math.floor(ry1 * H));
+    let sum = 0, cnt = 0;
+    for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { sum += gray[y * W + x]; cnt++; }
+    const th = (sum / Math.max(1, cnt)) * 0.62;
+    const rw = x1 - x0;
+    const vis = new Uint8Array(rw * (y1 - y0));
+    let best = null, bestScore = 0;
+    for (let y = y0; y < y1; y += 2) {
+      for (let x = x0; x < x1; x += 2) {
+        const idx = (y - y0) * rw + (x - x0);
+        if (vis[idx] || gray[y * W + x] > th) continue;
+        const q = [[x, y]]; vis[idx] = 1;
+        let sx = 0, sy = 0, area = 0, minX = x, maxX = x, minY = y, maxY = y;
+        while (q.length) {
+          const [cx, cy] = q.pop();
+          sx += cx; sy += cy; area++;
+          if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+          if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+          for (const [dx, dy] of [[2,0],[-2,0],[0,2],[0,-2]]) {
+            const nx2 = cx + dx, ny2 = cy + dy;
+            if (nx2 >= x0 && nx2 < x1 && ny2 >= y0 && ny2 < y1) {
+              const ni = (ny2 - y0) * rw + (nx2 - x0);
+              if (!vis[ni] && gray[ny2 * W + nx2] <= th) { vis[ni] = 1; q.push([nx2, ny2]); }
+            }
+          }
+        }
+        const bw = maxX - minX + 2, bh = maxY - minY + 2;
+        const aspect = Math.min(bw, bh) / Math.max(bw, bh);
+        const fill = (area * 4) / (bw * bh);
+        if (bw >= W * 0.015 && bw <= W * 0.12 && aspect > 0.65 && fill > 0.55) {
+          const score = area * aspect * fill;
+          if (score > bestScore) { bestScore = score; best = [sx / area, sy / area]; }
+        }
+      }
+    }
+    return best;
+  }
+  function findAllFiducials(gray, W, H) {
+    const tl = findCornerFiducial(gray, W, H, 0, 0, 0.28, 0.25);
+    const tr = findCornerFiducial(gray, W, H, 0.72, 0, 1, 0.25);
+    const bl = findCornerFiducial(gray, W, H, 0, 0.75, 0.28, 1);
+    const br = findCornerFiducial(gray, W, H, 0.72, 0.75, 1, 1);
+    return (tl && tr && bl && br) ? [tl, tr, bl, br] : null;
+  }
+  function sampleDark(gray, W, H, cx, cy, r) {
+    let sum = 0, cnt = 0; const r2 = r * r;
+    const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(W - 1, Math.ceil(cx + r));
+    const y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(H - 1, Math.ceil(cy + r));
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const dx = x - cx, dy = y - cy;
+        if (dx*dx + dy*dy <= r2) { sum += gray[y * W + x]; cnt++; }
+      }
+    }
+    return cnt ? sum / cnt : 255;
+  }
+
+  function gradeAnswers(subj, examSet, answers, subjScore) {
+    const keyArr = (subj.sets && subj.sets[examSet]) ? subj.sets[examSet] : [];
+    let correct = 0, wrong = 0, blank = 0, objScore = 0, objMax = 0;
+    const flags = [];
+    for (let i = 0; i < subj.numQuestions; i++) {
+      const k = keyArr[i] || { ans: ['ก'], free: false, pts: null };
+      const pts = (k.pts != null && k.pts > 0) ? Number(k.pts) : Number(subj.ptsPerQ || 0.5);
+      objMax += pts;
+      const pick = answers[i] || '';
+      if (k.free) {
+        correct++; objScore += pts; flags.push('ok');
+      } else if (!pick || pick === 'ซ้ำ' || pick === '?') {
+        blank++; flags.push('warn');
+      } else if (k.ans && k.ans.includes(pick)) {
+        correct++; objScore += pts; flags.push('ok');
+      } else {
+        wrong++; objScore -= Number(subj.negMark || 0); flags.push('bad');
+      }
+    }
+    if (objScore < 0) objScore = 0;
+    objScore = +objScore.toFixed(2);
+    const totalSubj = +Number(subjScore || 0).toFixed(2);
+    const score = +(objScore + totalSubj).toFixed(2);
+    const maxScore = +(objMax + Number(subj.subjMax || 0)).toFixed(2);
+    return { correct, wrong, blank, objScore, subjScore: totalSubj, score, maxScore, flags };
+  }
+
+  function lookupRoster(id) {
+    if (!id || id === 'ไม่ระบุ') return null;
+    return state.roster.find(r => String(r.id).trim() === String(id).trim()) || null;
+  }
+
+  function processImageSource(source, isBatch) {
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const sw = source.videoWidth || source.naturalWidth || source.width;
+    const sh = source.videoHeight || source.naturalHeight || source.height;
+    const scale = Math.min(1, 1400 / Math.max(sw, sh));
+    const W = Math.round(sw * scale), H = Math.round(sh * scale);
+    canvas.width = W; canvas.height = H;
+    ctx.drawImage(source, 0, 0, W, H);
+    canvas.style.display = 'block';
+    document.getElementById('camPlaceholder').style.display = 'none';
+
+    const imgData = ctx.getImageData(0, 0, W, H).data;
+    const gray = new Uint8Array(W * H);
+    for (let i = 0, p = 0; i < gray.length; i++, p += 4) gray[i] = (imgData[p]*77 + imgData[p+1]*150 + imgData[p+2]*29) >> 8;
+
+    const corners = findAllFiducials(gray, W, H);
+    if (!corners) {
+      if (!isBatch) { playFeedback(false); showToast('หาจุดมาร์กดำทั้ง 4 มุมไม่ครบ กรุณาถ่ายให้เต็มแผ่น', true); }
+      return null;
+    }
+    const [tl, tr, bl, br] = corners;
+    const Hom = solveHomography([[0,0],[1,0],[0,1],[1,1]], [tl, tr, bl, br]);
+    const spanW = Math.hypot(tr[0]-tl[0], tr[1]-tl[1]);
+    const thRatio = parseFloat(document.getElementById('thRange').value) || 0.78;
+    const subj = state.subjects[state.subject];
+    const sMode = document.getElementById('scanSheetMode').value;
+    const idDigits = parseInt(document.getElementById('shIdDigits').value, 10);
+    const seatDigits = parseInt(document.getElementById('shSeatDigits').value, 10);
+    const showSet = document.getElementById('optShowSet').checked;
+    const showSubj = document.getElementById('optShowSubj').checked;
+    const g = getSheetGeometry(sMode, subj.numQuestions, subj.numChoices, idDigits, seatDigits, showSet, showSubj);
+    const chLabels = CHOICES.slice(0, subj.numChoices);
+
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(tl[0],tl[1]); ctx.lineTo(tr[0],tr[1]); ctx.lineTo(br[0],br[1]); ctx.lineTo(bl[0],bl[1]); ctx.closePath(); ctx.stroke();
+
+    // Read ID & Seat
+    const rId = Math.max(4, spanW * g.rIdNorm * 0.78);
+    const readCols = xs => xs.map(u => {
+      const vals = [];
+      for (let d = 0; d <= 9; d++) {
+        const [px, py] = applyH(Hom, u, g.idY0 + (g.idY9 - g.idY0) * d / 9);
+        vals.push({ d, v: sampleDark(gray, W, H, px, py, rId), px, py });
+      }
+      vals.sort((a, b) => a.v - b.v);
+      if (vals[0].v < vals[5].v * thRatio) {
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(vals[0].px, vals[0].py, rId * 1.25, 0, Math.PI * 2); ctx.stroke();
+        return String(vals[0].d);
+      }
+      return '';
+    }).join('');
+    const studentId = readCols(g.idXs) || 'ไม่ระบุ';
+    const seatNo = readCols(g.seatXs) || '-';
+
+    // Read Exam Set
+    let examSet = document.getElementById('scanSetOverride').value;
+    if (examSet === 'AUTO') {
+      examSet = 'A';
+      if (showSet) {
+        const sv = g.setXs.map((u, idx) => {
+          const [px, py] = applyH(Hom, u, g.setY);
+          return { set: SETS[idx], v: sampleDark(gray, W, H, px, py, rId * 1.1), px, py };
+        }).sort((a, b) => a.v - b.v);
+        if (sv[0].v < sv[2].v * thRatio) {
+          examSet = sv[0].set;
+          ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(sv[0].px, sv[0].py, rId * 1.4, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+    }
+
+    // Read Subjective score 0-10
+    let subjScore = 0;
+    if (showSubj && scanMode === 'student') {
+      const sv = g.subjXs.map((u, d) => {
+        const [px, py] = applyH(Hom, u, g.subjY);
+        return { d, v: sampleDark(gray, W, H, px, py, rId * 0.9), px, py };
+      }).sort((a, b) => a.v - b.v);
+      if (sv[0].v < sv[5].v * thRatio) {
+        subjScore = sv[0].d;
+        ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(sv[0].px, sv[0].py, rId * 1.35, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+
+    // Read Answers
+    const rAns = Math.max(4, spanW * g.radiusNorm * 0.78);
+    const answers = [];
+    const ambig = [];
+    g.items.forEach((item, qi) => {
+      const vals = item.xs.map((u, ci) => {
+        const [px, py] = applyH(Hom, u, item.y);
+        return { ch: chLabels[ci], v: sampleDark(gray, W, H, px, py, rAns), px, py };
+      });
+      const sorted = [...vals].sort((a, b) => a.v - b.v);
+      const baseRef = sorted[Math.min(sorted.length - 1, 2)].v;
+      const marked = vals.filter(o => o.v < baseRef * thRatio);
+      const faint = !marked.length && sorted[0].v < baseRef * Math.min(0.95, thRatio + 0.08);
+      if (marked.length === 1) {
+        answers.push(marked[0].ch);
+      } else if (marked.length > 1) {
+        answers.push('ซ้ำ'); ambig.push(qi);
+      } else {
+        answers.push('');
+        if (faint) ambig.push(qi);
+      }
+    });
+
+    // Mode: Teacher Answer Key Scan!
+    if (scanMode === 'key') {
+      const targetSet = examSet || activeKeySet || 'A';
+      if (!subj.sets) subj.sets = makeBlankSets(Array(subj.numQuestions).fill('ก'));
+      subj.sets[targetSet] = answers.map((ch, idx) => ({
+        ans: (ch && ch !== 'ซ้ำ') ? [ch] : ['ก'],
+        free: false,
+        pts: subj.sets[targetSet][idx] ? subj.sets[targetSet][idx].pts : null
+      }));
+      persist(); activeKeySet = targetSet; renderKeyGrid();
+      g.items.forEach((item, qi) => {
+        item.xs.forEach((u, ci) => {
+          if (chLabels[ci] === answers[qi]) {
+            const [px, py] = applyH(Hom, u, item.y);
+            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(px, py, rAns * 1.4, 0, Math.PI * 2); ctx.stroke();
+          }
+        });
+      });
+      const filled = answers.filter(a => a && a !== 'ซ้ำ').length;
+      const box = document.getElementById('keyScanBox');
+      box.style.display = 'block';
+      box.innerHTML = `สแกนใบเฉลยครูสำเร็จ! บันทึกลง <b>${escXml(state.subject)}</b> (ชุด <b>${targetSet}</b>) จำนวน <b>${filled}/${subj.numQuestions}</b> ข้อ`;
+      playFeedback(true);
+      showToast(`บันทึกเฉลยชุด ${targetSet} เรียบร้อยแล้ว`);
+      return { isKey: true };
+    }
+
+    // Student Grading Mode
+    const graded = gradeAnswers(subj, examSet, answers, subjScore);
+    g.items.forEach((item, qi) => {
+      const pick = answers[qi];
+      const flag = graded.flags[qi];
+      item.xs.forEach((u, ci) => {
+        const ch = chLabels[ci];
+        if (ch === pick || (pick === 'ซ้ำ' && flag === 'warn')) {
+          const [px, py] = applyH(Hom, u, item.y);
+          ctx.strokeStyle = flag === 'ok' ? '#22c55e' : (flag === 'bad' ? '#ef4444' : '#f59e0b');
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(px, py, rAns * 1.38, 0, Math.PI * 2); ctx.stroke();
+        }
+      });
+    });
+
+    const rosterHit = lookupRoster(studentId);
+    const rec = {
+      id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      subject: state.subject, examSet, studentId,
+      studentName: rosterHit ? rosterHit.name : '',
+      classroom: rosterHit ? rosterHit.classroom : '',
+      seatNo: (seatNo !== '-' ? seatNo : (rosterHit ? rosterHit.seatNo : '-')),
+      numQuestions: subj.numQuestions,
+      answers, ambig,
+      ...graded,
+      scannedAt: new Date().toLocaleString('th-TH'),
+      synced: false
+    };
+    lastScan = rec;
+    if (!isBatch) {
+      updateScanResultUI();
+      playFeedback(true);
+      showToast(`ตรวจเสร็จ: ${rec.score}/${rec.maxScore} คะแนน (${ambig.length ? `คลุมเครือ ${ambig.length} ข้อ` : 'ชัดเจน'})`);
+    }
+    return rec;
+  }
+
+  function updateScanResultUI() {
+    if (!lastScan) return;
+    document.getElementById('resStudentId').value = lastScan.studentId;
+    document.getElementById('resStudentName').value = lastScan.studentName || '';
+    document.getElementById('resClassroom').value = lastScan.classroom || '';
+    document.getElementById('resSeatNo').value = lastScan.seatNo || '-';
+    document.getElementById('resExamSet').value = lastScan.examSet || 'A';
+    document.getElementById('resSubjScore').value = lastScan.subjScore || 0;
+    document.getElementById('stScore').textContent = `${lastScan.score}/${lastScan.maxScore}`;
+    document.getElementById('stObjScore').textContent = lastScan.objScore;
+    document.getElementById('stCorrect').textContent = lastScan.correct;
+    document.getElementById('stWrong').textContent = lastScan.wrong;
+    document.getElementById('stBlank').textContent = lastScan.blank;
+    document.getElementById('ambigCount').textContent = lastScan.ambig ? lastScan.ambig.length : 0;
+    document.getElementById('scanResultBox').style.display = 'block';
+    document.getElementById('keyScanBox').style.display = 'none';
+    renderReviewGrid();
+  }
+
+  function renderReviewGrid() {
+    if (!lastScan) return;
+    const subj = state.subjects[state.subject];
+    const chOpts = ['', ...CHOICES.slice(0, subj.numChoices), 'ซ้ำ'];
+    document.getElementById('reviewGrid').innerHTML = lastScan.answers.map((ans, i) => {
+      const f = lastScan.flags[i];
+      const cls = lastScan.ambig && lastScan.ambig.includes(i) ? 'warn' : f;
+      const options = chOpts.map(c => `<option value="${c}" ${ans===c?'selected':''}>${c||'ว่าง'}</option>`).join('');
+      return `<div class="rev-item ${cls}"><span><b>${i+1}.</b></span><select data-rq="${i}">${options}</select></div>`;
+    }).join('');
+    document.querySelectorAll('#reviewGrid select').forEach(sel => {
+      sel.addEventListener('change', () => {
+        const qi = +sel.dataset.rq;
+        lastScan.answers[qi] = sel.value;
+        lastScan.ambig = (lastScan.ambig || []).filter(x => x !== qi);
+        Object.assign(lastScan, gradeAnswers(subj, lastScan.examSet, lastScan.answers, lastScan.subjScore));
+        updateScanResultUI();
+      });
+    });
+  }
+
+  function commitSaveRecord(rec, overwriteIdx) {
+    if (overwriteIdx >= 0) {
+      state.results[overwriteIdx] = rec;
+    } else {
+      state.results.unshift(rec);
+    }
+    persist(); renderAllResultsUI(); updateSyncUI();
+    if (state.autoSync) syncPending();
+  }
+
+  /* ===== SYNC (DUAL MODE: NATIVE GAS + GITHUB PAGES FETCH + 2-WAY ROSTER/KEYS) ===== */
+  async function syncPending() {
+    const pending = state.results.filter(r => !r.synced);
+    if (!pending.length) { updateSyncUI(); return; }
+    if (!IS_GAS_NATIVE && !state.gasUrl) { updateSyncUI(); return; }
+    const badge = document.getElementById('syncBadge');
+    badge.textContent = 'กำลังซิงก์...'; badge.className = 'pill warn';
+    try {
+      let res;
+      if (IS_GAS_NATIVE) {
+        res = await new Promise((resolve, reject) => {
+          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).saveOmrResults({ items: pending });
+        });
+      } else {
+        const resp = await fetch(state.gasUrl, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveResults', items: pending })
+        });
+        res = await resp.json();
+      }
+      if (res && res.ok) {
+        pending.forEach(r => { r.synced = true; });
+        persist(); renderAllResultsUI(); updateSyncUI();
+        showToast(res.message || 'ซิงก์ผลคะแนนสำเร็จ');
+      } else throw new Error((res && res.error) || 'err');
+    } catch (_) {
+      updateSyncUI();
+      showToast('ยังซิงก์ไม่ได้ (เก็บไว้ในคิวออฟไลน์แล้ว)', true);
+    }
+  }
+
+  async function pullSyncData() {
+    if (!IS_GAS_NATIVE && !state.gasUrl) { showToast('กรุณาวางลิงก์ /exec ก่อนดึงข้อมูล', true); return; }
+    showToast('กำลังดึงรายชื่อและเฉลยจาก Google Sheets...');
+    try {
+      let res;
+      if (IS_GAS_NATIVE) {
+        res = await new Promise((resolve, reject) => {
+          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getSyncData();
+        });
+      } else {
+        const resp = await fetch(state.gasUrl + (state.gasUrl.includes('?') ? '&' : '?') + 'action=getSyncData');
+        res = await resp.json();
+      }
+      if (res && res.ok) {
+        let msg = [];
+        if (Array.isArray(res.roster) && res.roster.length) {
+          state.roster = res.roster; msg.push(`รายชื่อ ${res.roster.length} คน`);
+        }
+        if (res.subjects && Object.keys(res.subjects).length) {
+          Object.assign(state.subjects, res.subjects); msg.push(`เฉลย ${Object.keys(res.subjects).length} วิชา`);
+        }
+        persist(); populateSubjectSelects(); renderRosterUI(); renderAllResultsUI();
+        showToast(msg.length ? `ดึงสำเร็จ: ${msg.join(', ')}` : 'ยังไม่มีข้อมูลในแท็บ Roster/AnswerKeys');
+      } else throw new Error('err');
+    } catch (_) {
+      showToast('ดึงข้อมูลไม่สำเร็จ ตรวจสอบลิงก์และอัปเดต Code.gs รุ่น Pro', true);
+    }
+  }
+
+  async function pushKeysToGas() {
+    if (!IS_GAS_NATIVE && !state.gasUrl) { showToast('กรุณาวางลิงก์ /exec ก่อนอัปโหลดเฉลย', true); return; }
+    try {
+      let res;
+      if (IS_GAS_NATIVE) {
+        res = await new Promise((resolve, reject) => {
+          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).saveAnswerKeys(state.subjects);
+        });
+      } else {
+        const resp = await fetch(state.gasUrl, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveKeys', subjects: state.subjects })
+        });
+        res = await resp.json();
+      }
+      if (res && res.ok) showToast(res.message || 'อัปโหลดเฉลยขึ้น Sheets แล้ว');
+      else throw new Error('err');
+    } catch (_) {
+      showToast('อัปโหลดเฉลยไม่สำเร็จ', true);
+    }
+  }
+
+  function updateSyncUI() {
+    const pCnt = state.results.filter(r => !r.synced).length;
+    document.getElementById('queuePill').textContent = `รอซิงก์ ${pCnt}`;
+    const b = document.getElementById('syncBadge');
+    if (IS_GAS_NATIVE) {
+      document.getElementById('gasUrlRow').style.display = 'none';
+      document.getElementById('gasModeNotice').textContent = 'โหมด Google Apps Script โดยตรง — ซิงก์ 2 ทางอัตโนมัติ';
+      b.textContent = pCnt ? `รอซิงก์ ${pCnt}` : 'เชื่อมต่อชีตแล้ว';
+      b.className = pCnt ? 'pill warn' : 'pill ok';
+    } else {
+      document.getElementById('gasUrlRow').style.display = 'block';
+      document.getElementById('gasModeNotice').textContent = state.gasUrl ? 'เชื่อมต่อผ่านลิงก์ Web App แล้ว' : 'วางลิงก์ /exec เพื่อเปิดใช้ซิงก์ 2 ทาง';
+      b.textContent = pCnt ? `รอซิงก์ ${pCnt}` : (state.gasUrl ? 'พร้อมซิงก์' : 'ออฟไลน์');
+      b.className = pCnt ? 'pill warn' : (state.gasUrl ? 'pill ok' : 'pill');
+    }
+  }
+
+  /* ===== SUBJECTS & KEY EDITOR ===== */
+  function ensureSubjectShape(s) {
+    if (!s.sets) {
+      const base = Array.isArray(s.key) ? s.key : Array(s.numQuestions || 40).fill('ก');
+      s.sets = makeBlankSets(base);
+    }
+    if (s.negMark == null) s.negMark = 0;
+    if (s.subjMax == null) s.subjMax = 0;
+    SETS.forEach(set => {
+      if (!Array.isArray(s.sets[set])) s.sets[set] = [];
+      while (s.sets[set].length < s.numQuestions) s.sets[set].push({ ans: ['ก'], free: false, pts: null });
+    });
+  }
+  function populateSubjectSelects() {
+    const names = Object.keys(state.subjects);
+    if (!state.subjects[state.subject]) state.subject = names[0];
+    names.forEach(n => ensureSubjectShape(state.subjects[n]));
+    ['subjectSelect', 'keySubjectSelect', 'fltSubject'].forEach(id => {
+      const el = document.getElementById(id);
+      const prev = el.value;
+      el.innerHTML = (id === 'fltSubject' ? '<option value="">ทุกวิชา</option>' : '') +
+        names.map(n => `<option value="${escXml(n)}">${escXml(n)}</option>`).join('');
+      el.value = (id === 'fltSubject' && prev !== undefined && (prev === '' || names.includes(prev))) ? prev : state.subject;
+    });
+    const s = state.subjects[state.subject];
+    document.getElementById('scanMetaPill').textContent = `${s.numQuestions} ข้อ • ${s.numChoices} ตัวเลือก • ${(state.sheetMode||'a4').toUpperCase()}`;
+    document.getElementById('keyNumQ').value = s.numQuestions;
+    document.getElementById('keyPtsPerQ').value = s.ptsPerQ;
+    document.getElementById('keyNegMark').value = s.negMark || 0;
+    document.getElementById('keyNumChoices').value = s.numChoices;
+    document.getElementById('keySubjMax').value = s.subjMax || 0;
+    renderKeyGrid();
+  }
+  function renderKeyGrid() {
+    const s = state.subjects[state.subject];
+    ensureSubjectShape(s);
+    const arr = s.sets[activeKeySet];
+    const chLabels = CHOICES.slice(0, s.numChoices);
+    let sumPts = Number(s.subjMax || 0);
+    for (let i = 0; i < s.numQuestions; i++) sumPts += (arr[i].pts != null && arr[i].pts > 0) ? Number(arr[i].pts) : Number(s.ptsPerQ);
+    document.getElementById('keySummaryPill').textContent = `ชุด ${activeKeySet} • ${s.numQuestions} ข้อ • เต็ม ${+sumPts.toFixed(2)}`;
+    document.getElementById('keyGrid').innerHTML = Array.from({ length: s.numQuestions }, (_, i) => {
+      const item = arr[i];
+      const btns = chLabels.map(ch =>
+        `<button type="button" class="ch-btn ${!item.free && item.ans.includes(ch)?'on':''}" data-q="${i}" data-ch="${ch}">${ch}</button>`
+      ).join('');
+      return `<div class="key-item">
+        <span class="key-num">${i+1}</span>
+        <div style="display:flex;gap:3px;flex-wrap:wrap">
+          ${btns}
+          <button type="button" class="ch-btn free ${item.free?'on':''}" data-q="${i}" data-free="1">ฟรี</button>
+        </div>
+        <input class="key-pts" type="number" step="0.25" min="0" data-pq="${i}" value="${item.pts != null ? item.pts : ''}" placeholder="${s.ptsPerQ}">
+      </div>`;
+    }).join('');
+  }
+
+  /* ===== ANALYTICS, HISTOGRAM, ITEM ANALYSIS (p, r) & ROSTER ===== */
+  function getFilteredResults() {
+    const sub = document.getElementById('fltSubject').value;
+    const cls = document.getElementById('fltClass').value;
+    return state.results.filter(r => (!sub || r.subject === sub) && (!cls || r.classroom === cls));
+  }
+  function renderAllResultsUI() {
+    const classes = [...new Set([...state.results.map(r => r.classroom), ...state.roster.map(r => r.classroom)].filter(Boolean))].sort();
+    ['fltClass', 'prefillClassSelect'].forEach(id => {
+      const el = document.getElementById(id), cur = el.value;
+      el.innerHTML = '<option value="">ทุกห้อง</option>' + classes.map(c => `<option value="${escXml(c)}">${escXml(c)}</option>`).join('');
+      if (classes.includes(cur)) el.value = cur;
+    });
+
+    const list = getFilteredResults();
+    document.getElementById('resCount').textContent = list.length;
+    document.getElementById('resTbody').innerHTML = list.map((r, i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td>${escXml(r.studentId)}</td>
+        <td>${escXml(r.studentName || '-')}</td>
+        <td>${escXml(r.classroom || '-')} / ${escXml(r.seatNo)}</td>
+        <td><b>${escXml(r.examSet || 'A')}</b></td>
+        <td><span style="color:#059669">${r.correct}</span>/<span style="color:#e11d48">${r.wrong}</span>/<span style="color:#d97706">${r.blank}</span></td>
+        <td><b>${r.score}</b>/${r.maxScore}</td>
+        <td>${r.synced ? `<span class="ic-inline ok">${IC.check}</span>` : `<span class="ic-inline warn">${IC.clock}</span>`}</td>
+        <td><button type="button" class="btn-sm" data-slip="${escXml(r.id)}">ใบผล</button></td>
+      </tr>`).join('');
+    document.querySelectorAll('[data-slip]').forEach(btn => {
+      btn.addEventListener('click', () => openSlipModal(btn.dataset.slip));
+    });
+
+    // Stats
+    const n = list.length;
+    document.getElementById('sN').textContent = n;
+    if (!n) {
+      ['sMean','sSd','sMinMax','sPass'].forEach(id => document.getElementById(id).textContent = '-');
+      document.getElementById('histWrap').innerHTML = '';
+      renderItemAnalysis([]);
+      return;
+    }
+    const scores = list.map(r => Number(r.score || 0));
+    const mean = scores.reduce((a, b) => a + b, 0) / n;
+    const variance = scores.reduce((a, b) => a + (b - mean) ** 2, 0) / n;
+    const sd = Math.sqrt(variance);
+    const mn = Math.min(...scores), mx = Math.max(...scores);
+    const passPct = parseFloat(document.getElementById('passPct').value) || 50;
+    const passCnt = list.filter(r => r.maxScore > 0 && (r.score / r.maxScore) * 100 >= passPct).length;
+    document.getElementById('sMean').textContent = mean.toFixed(2);
+    document.getElementById('sSd').textContent = sd.toFixed(2);
+    document.getElementById('sMinMax').textContent = `${mn}–${mx}`;
+    document.getElementById('sPass').textContent = `${passCnt}/${n} (${Math.round(passCnt/n*100)}%)`;
+
+    // Histogram SVG (5 buckets)
+    const maxPos = Math.max(...list.map(r => r.maxScore || 20), 1);
+    const bins = [0, 0, 0, 0, 0];
+    const labels = ['0–20%', '21–40%', '41–60%', '61–80%', '81–100%'];
+    list.forEach(r => {
+      const pct = Math.min(99.9, Math.max(0, (r.score / (r.maxScore || maxPos)) * 100));
+      bins[Math.floor(pct / 20)]++;
+    });
+    const maxBin = Math.max(...bins, 1);
+    const bars = bins.map((c, i) => {
+      const h = (c / maxBin) * 72;
+      const x = 18 + i * 96;
+      return `<rect x="${x}" y="${86 - h}" width="64" height="${h}" rx="5" fill="${i<2?'#ef4444':(i===2?'#f59e0b':'#22c55e')}"/>
+        <text x="${x+32}" y="${80 - h}" text-anchor="middle" font-size="11" fill="#f1f5f9">${c}</text>
+        <text x="${x+32}" y="102" text-anchor="middle" font-size="10.5" fill="#94a3b8">${labels[i]}</text>`;
+    }).join('');
+    document.getElementById('histWrap').innerHTML = `<svg viewBox="0 0 500 112" style="width:100%;max-height:140px;background:#0b1120;border:1px solid #2b3b57;border-radius:10px">${bars}</svg>`;
+
+    renderItemAnalysis(list);
+  }
+
+  function renderItemAnalysis(list) {
+    const subName = document.getElementById('fltSubject').value || state.subject;
+    const subj = state.subjects[subName] || state.subjects[state.subject];
+    const chLabels = CHOICES.slice(0, subj.numChoices);
+    document.getElementById('itemThead').innerHTML = `<tr><th>ข้อ</th><th>เฉลย</th>${chLabels.map(c=>`<th>%${c}</th>`).join('')}<th>ค่า p</th><th>ค่า r</th><th>แปลผล</th></tr>`;
+    if (!list.length) {
+      document.getElementById('itemTbody').innerHTML = `<tr><td colspan="${5+chLabels.length}" style="text-align:center;color:var(--muted);padding:18px">ยังไม่มีข้อมูลผลสแกนสำหรับวิเคราะห์</td></tr>`;
+      return;
+    }
+    const sorted = [...list].sort((a, b) => b.score - a.score);
+    const kGrp = Math.max(1, Math.round(sorted.length * 0.27));
+    const hi = sorted.slice(0, kGrp), lo = sorted.slice(-kGrp);
+    const rows = [];
+    for (let qi = 0; qi < subj.numQuestions; qi++) {
+      const kItem = (subj.sets && subj.sets.A && subj.sets.A[qi]) || { ans: ['ก'], free: false };
+      const counts = {}; chLabels.forEach(c => counts[c] = 0);
+      let okCnt = 0;
+      list.forEach(r => {
+        const pick = (r.answers && r.answers[qi]) || '';
+        if (counts[pick] != null) counts[pick]++;
+        if (kItem.free || (kItem.ans && kItem.ans.includes(pick))) okCnt++;
+      });
+      const p = okCnt / list.length;
+      const hiOk = hi.filter(r => kItem.free || (kItem.ans && kItem.ans.includes((r.answers&&r.answers[qi])||''))).length / kGrp;
+      const loOk = lo.filter(r => kItem.free || (kItem.ans && kItem.ans.includes((r.answers&&r.answers[qi])||''))).length / kGrp;
+      const rVal = hiOk - loOk;
+      let tag = '<span class="tag tag-ok">ใช้ได้ดี</span>';
+      if (p > 0.8) tag = '<span class="tag tag-warn">ง่ายเกินไป</span>';
+      else if (p < 0.2) tag = '<span class="tag tag-bad">ยากเกินไป</span>';
+      else if (rVal < 0.2) tag = '<span class="tag tag-bad">อำนาจจำแนกต่ำ</span>';
+      rows.push(`<tr>
+        <td><b>${qi+1}</b></td>
+        <td>${kItem.free ? 'ฟรี' : escXml(kItem.ans.join('/'))}</td>
+        ${chLabels.map(c => `<td>${Math.round(counts[c]/list.length*100)}%</td>`).join('')}
+        <td>${p.toFixed(2)}</td>
+        <td>${rVal.toFixed(2)}</td>
+        <td>${tag}</td>
+      </tr>`);
+    }
+    document.getElementById('itemTbody').innerHTML = rows.join('');
+  }
+
+  function renderRosterUI() {
+    document.getElementById('rosterCount').textContent = state.roster.length;
+    document.getElementById('rosterTbody').innerHTML = state.roster.map(r =>
+      `<tr><td>${escXml(r.id)}</td><td>${escXml(r.name)}</td><td>${escXml(r.classroom)}</td><td>${escXml(r.seatNo)}</td></tr>`
+    ).join('');
+  }
+
+  function openSlipModal(recId) {
+    const r = state.results.find(x => x.id === recId);
+    if (!r) return;
+    const subj = state.subjects[r.subject] || state.subjects[state.subject];
+    const wrongNums = [];
+    if (Array.isArray(r.flags)) r.flags.forEach((f, i) => { if (f !== 'ok') wrongNums.push(i + 1); });
+    currentSlipText = [
+      `ใบแจ้งผลคะแนน: ${r.subject}`,
+      `ชื่อ: ${r.studentName || 'รหัส ' + r.studentId} (ห้อง ${r.classroom || '-'} เลขที่ ${r.seatNo})`,
+      `ชุดข้อสอบ: ${r.examSet || 'A'}`,
+      `คะแนนรวม: ${r.score}/${r.maxScore} (ปรนัย ${r.objScore != null ? r.objScore : r.score} / อัตนัย ${r.subjScore || 0})`,
+      `ถูก ${r.correct} | ผิด ${r.wrong} | ว่าง/ซ้ำ ${r.blank}`,
+      wrongNums.length ? `ข้อที่ควรทบทวน: ${wrongNums.join(', ')}` : 'ยอดเยี่ยม! ตอบถูกครบทุกข้อ'
+    ].join('\n');
+    document.getElementById('slipContent').innerHTML = `
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:14px;font-size:.9rem;line-height:1.7;color:#0f172a">
+        <div><b>วิชา:</b> ${escXml(r.subject)} (ชุด ${escXml(r.examSet || 'A')})</div>
+        <div><b>นักเรียน:</b> ${escXml(r.studentName || '-')} | รหัส ${escXml(r.studentId)} | ห้อง ${escXml(r.classroom || '-')} เลขที่ ${escXml(r.seatNo)}</div>
+        <div style="font-size:1.15rem;margin:6px 0;color:#1e3a5f"><b>คะแนนรวม ${r.score} / ${r.maxScore}</b></div>
+        <div>ถูก <b style="color:#059669">${r.correct}</b> • ผิด <b style="color:#e11d48">${r.wrong}</b> • ว่าง/ซ้ำ <b style="color:#d97706">${r.blank}</b></div>
+        <div style="margin-top:6px;color:var(--muted)"><b>ข้อที่ควรทบทวน:</b> ${wrongNums.length ? wrongNums.join(', ') : 'ตอบถูกครบทุกข้อ'}</div>
+      </div>`;
+    document.getElementById('slipModal').classList.add('show');
+  }
+
+  /* ===== EVENTS ===== */
+  document.querySelectorAll('nav.bottom button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.bottom button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'sheet') { updatePresetButtons(); renderSheetPreview(); }
+      if (btn.dataset.tab === 'results') renderAllResultsUI();
+    });
+  });
+  document.querySelectorAll('.sub-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.rsub-panel').forEach(p => p.style.display = 'none');
+      btn.classList.add('active');
+      document.getElementById('rsub-' + btn.dataset.rsub).style.display = 'block';
+    });
+  });
+  document.querySelectorAll('[data-scanmode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      scanMode = btn.dataset.scanmode;
+      document.querySelectorAll('[data-scanmode]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('scanResultBox').style.display = 'none';
+      document.getElementById('keyScanBox').style.display = 'none';
+    });
+  });
+
+  document.getElementById('subjectSelect').addEventListener('change', e => { state.subject = e.target.value; persist(); populateSubjectSelects(); });
+  document.getElementById('keySubjectSelect').addEventListener('change', e => { state.subject = e.target.value; persist(); populateSubjectSelects(); });
+  document.getElementById('thRange').addEventListener('input', e => { document.getElementById('thVal').textContent = e.target.value; });
+  document.getElementById('scanSheetMode').addEventListener('change', e => {
+    state.sheetMode = e.target.value; persist(); populateSubjectSelects();
+  });
+
+  // Camera + Auto-Capture Loop
+  function stopCamera() {
+    if (autoCapTimer) { clearInterval(autoCapTimer); autoCapTimer = null; }
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    stableFrames = 0;
+    document.getElementById('camVideo').style.display = 'none';
+    document.getElementById('camGuide').style.display = 'none';
+    document.getElementById('camGuide').classList.remove('locked');
+    document.getElementById('camHud').style.display = 'none';
+    document.getElementById('btnSnap').style.display = 'none';
+    document.getElementById('btnStopCam').style.display = 'none';
+  }
+  document.getElementById('btnStartCam').addEventListener('click', async () => {
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } } });
+      const v = document.getElementById('camVideo');
+      v.srcObject = camStream; v.style.display = 'block';
+      document.getElementById('previewCanvas').style.display = 'none';
+      document.getElementById('camPlaceholder').style.display = 'none';
+      document.getElementById('camGuide').style.display = 'block';
+      document.getElementById('camHud').style.display = 'block';
+      document.getElementById('btnSnap').style.display = 'inline-flex';
+      document.getElementById('btnStopCam').style.display = 'inline-flex';
+
+      const probe = document.createElement('canvas');
+      const pCtx = probe.getContext('2d', { willReadFrequently: true });
+      autoCapTimer = setInterval(() => {
+        if (!document.getElementById('autoCaptureChk').checked || !v.videoWidth) return;
+        const pw = 480, ph = Math.round(v.videoHeight * (480 / v.videoWidth));
+        probe.width = pw; probe.height = ph;
+        pCtx.drawImage(v, 0, 0, pw, ph);
+        const id = pCtx.getImageData(0, 0, pw, ph).data;
+        const g = new Uint8Array(pw * ph);
+        for (let i = 0, p = 0; i < g.length; i++, p += 4) g[i] = (id[p]*77 + id[p+1]*150 + id[p+2]*29) >> 8;
+        const found = findAllFiducials(g, pw, ph);
+        const guide = document.getElementById('camGuide');
+        const hud = document.getElementById('camHud');
+        if (found) {
+          stableFrames++;
+          guide.classList.add('locked');
+          hud.textContent = `ล็อกครบ 4 มุมแล้ว (${stableFrames}/2)...`;
+          if (stableFrames >= 2) {
+            processImageSource(v, false);
+            stopCamera();
+          }
+        } else {
+          stableFrames = 0;
+          guide.classList.remove('locked');
+          hud.textContent = 'กำลังมองหามุมดำทั้ง 4 มุม...';
+        }
+      }, 380);
+    } catch (_) {
+      showToast('เปิดกล้องไม่ได้ กรุณาใช้ปุ่มเลือกรูปหรือถ่ายกล้องมือถือ', true);
+    }
+  });
+  document.getElementById('btnStopCam').addEventListener('click', stopCamera);
+  document.getElementById('btnSnap').addEventListener('click', () => {
+    const v = document.getElementById('camVideo');
+    if (v.videoWidth) { processImageSource(v, false); stopCamera(); }
+  });
+
+  // Multi-photo batch upload
+  async function handleFileList(files) {
+    if (!files || !files.length) return;
+    stopCamera();
+    if (files.length === 1 || scanMode === 'key') {
+      const img = new Image();
+      img.onload = () => { processImageSource(img, false); URL.revokeObjectURL(img.src); };
+      img.src = URL.createObjectURL(files[0]);
+      return;
+    }
+    const status = document.getElementById('batchStatus');
+    status.style.display = 'block';
+    let ok = 0, fail = 0;
+    for (let i = 0; i < files.length; i++) {
+      status.textContent = `กำลังตรวจรูปที่ ${i+1}/${files.length}...`;
+      const img = await new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => resolve(im); im.onerror = () => resolve(null);
+        im.src = URL.createObjectURL(files[i]);
+      });
+      if (img) {
+        const rec = processImageSource(img, true);
+        URL.revokeObjectURL(img.src);
+        if (rec && !rec.isKey) { state.results.unshift(rec); ok++; } else fail++;
+      } else fail++;
+    }
+    persist(); renderAllResultsUI(); updateSyncUI();
+    status.textContent = `ตรวจแบบชุดเสร็จแล้ว: สำเร็จ ${ok} แผ่น / ไม่ผ่าน ${fail} แผ่น (บันทึกในแท็บวิเคราะห์แล้ว)`;
+    playFeedback(ok > 0);
+    if (state.autoSync && ok > 0) syncPending();
+  }
+  document.getElementById('fileUpload').addEventListener('change', e => { handleFileList(e.target.files); e.target.value = ''; });
+  document.getElementById('camPhotoUpload').addEventListener('change', e => { handleFileList(e.target.files); e.target.value = ''; });
+
+  // Live edit fields inside scan result
+  document.getElementById('resStudentId').addEventListener('input', e => {
+    const hit = lookupRoster(e.target.value);
+    if (hit) {
+      document.getElementById('resStudentName').value = hit.name;
+      document.getElementById('resClassroom').value = hit.classroom;
+      document.getElementById('resSeatNo').value = hit.seatNo;
+    }
+  });
+  document.getElementById('resExamSet').addEventListener('change', () => {
+    if (!lastScan) return;
+    lastScan.examSet = document.getElementById('resExamSet').value;
+    Object.assign(lastScan, gradeAnswers(state.subjects[state.subject], lastScan.examSet, lastScan.answers, lastScan.subjScore));
+    updateScanResultUI();
+  });
+  document.getElementById('resSubjScore').addEventListener('input', () => {
+    if (!lastScan) return;
+    lastScan.subjScore = parseFloat(document.getElementById('resSubjScore').value) || 0;
+    Object.assign(lastScan, gradeAnswers(state.subjects[state.subject], lastScan.examSet, lastScan.answers, lastScan.subjScore));
+    document.getElementById('stScore').textContent = `${lastScan.score}/${lastScan.maxScore}`;
+  });
+  document.getElementById('btnToggleReview').addEventListener('click', () => {
+    const b = document.getElementById('reviewBox');
+    b.style.display = b.style.display === 'none' ? 'block' : 'none';
+  });
+  document.getElementById('btnDownloadEvidence').addEventListener('click', () => {
+    const c = document.getElementById('previewCanvas');
+    if (!c.width) return;
+    const a = document.createElement('a');
+    a.download = `หลักฐานOMR_${document.getElementById('resStudentId').value || 'student'}.png`;
+    a.href = c.toDataURL('image/png'); a.click();
+    showToast('บันทึกภาพหลักฐานแล้ว');
+  });
+
+  // Save with Duplicate Detection
+  let pendingDupIdx = -1;
+  document.getElementById('btnSaveResult').addEventListener('click', () => {
+    if (!lastScan) return;
+    lastScan.studentId = document.getElementById('resStudentId').value.trim() || 'ไม่ระบุ';
+    lastScan.studentName = document.getElementById('resStudentName').value.trim();
+    lastScan.classroom = document.getElementById('resClassroom').value.trim();
+    lastScan.seatNo = document.getElementById('resSeatNo').value.trim() || '-';
+    const dupIdx = lastScan.studentId !== 'ไม่ระบุ'
+      ? state.results.findIndex(r => r.subject === lastScan.subject && r.studentId === lastScan.studentId)
+      : -1;
+    if (dupIdx >= 0) {
+      pendingDupIdx = dupIdx;
+      const old = state.results[dupIdx];
+      document.getElementById('dupWarningText').innerHTML = `พบการสแกนซ้ำ: รหัส <b>${escXml(lastScan.studentId)}</b> เคยบันทึกไว้แล้ว (${old.score}/${old.maxScore} คะแนน) ต้องการทำอย่างไร?`;
+      document.getElementById('dupWarningBox').style.display = 'block';
+      return;
+    }
+    commitSaveRecord(lastScan, -1);
+    lastScan = null;
+    document.getElementById('scanResultBox').style.display = 'none';
+    showToast('บันทึกผลคะแนนแล้ว');
+  });
+  document.getElementById('btnDupOverwrite').addEventListener('click', () => {
+    if (!lastScan) return;
+    commitSaveRecord(lastScan, pendingDupIdx);
+    lastScan = null; pendingDupIdx = -1;
+    document.getElementById('dupWarningBox').style.display = 'none';
+    document.getElementById('scanResultBox').style.display = 'none';
+    showToast('บันทึกทับคะแนนเดิมแล้ว');
+  });
+  document.getElementById('btnDupKeepBoth').addEventListener('click', () => {
+    if (!lastScan) return;
+    commitSaveRecord(lastScan, -1);
+    lastScan = null; pendingDupIdx = -1;
+    document.getElementById('dupWarningBox').style.display = 'none';
+    document.getElementById('scanResultBox').style.display = 'none';
+    showToast('บันทึกเพิ่มเป็นรายการใหม่แล้ว');
+  });
+  document.getElementById('btnDupCancel').addEventListener('click', () => {
+    pendingDupIdx = -1; document.getElementById('dupWarningBox').style.display = 'none';
+  });
+  document.getElementById('btnRescan').addEventListener('click', () => {
+    lastScan = null;
+    document.getElementById('scanResultBox').style.display = 'none';
+    document.getElementById('previewCanvas').style.display = 'none';
+    document.getElementById('camPlaceholder').style.display = 'block';
+    document.getElementById('dupWarningBox').style.display = 'none';
+  });
+
+  // Printable Sheet Controls (A4 / A5 Half-Cut)
+  document.getElementById('layoutA4Btn').addEventListener('click', () => {
+    state.sheetMode = 'a4';
+    document.getElementById('layoutA4Btn').classList.add('active');
+    document.getElementById('layoutA5Btn').classList.remove('active');
+    document.getElementById('scanSheetMode').value = 'a4';
+    updatePresetButtons(); renderSheetPreview(); populateSubjectSelects();
+  });
+  document.getElementById('layoutA5Btn').addEventListener('click', () => {
+    state.sheetMode = 'a5';
+    document.getElementById('layoutA5Btn').classList.add('active');
+    document.getElementById('layoutA4Btn').classList.remove('active');
+    document.getElementById('scanSheetMode').value = 'a5';
+    
+    updatePresetButtons(); renderSheetPreview(); populateSubjectSelects();
+  });
+  document.getElementById('shTemplate').addEventListener('change', e => {
+    if (e.target.value !== 'custom') document.getElementById('shTitle').value = e.target.value;
+    renderSheetPreview();
+  });
+  ['shSchool','shTitle','shTeacher','shSub','shCount','shChoices','shIdDigits','shSeatDigits','optShowSet','optShowSubj','optShowQr','optShowLogo','optPrefillRoster','prefillClassSelect'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      if (id === 'optPrefillRoster') document.getElementById('prefillWrap').style.display = document.getElementById(id).checked ? 'grid' : 'none';
+      if (id === 'shCount') updatePresetButtons();
+      renderSheetPreview();
+    });
+  });
+
+  document.getElementById('btnIdMinus').addEventListener('click', () => {
+    const sel = document.getElementById('shIdDigits');
+    const vals = [...sel.options].map(o => +o.value);
+    const cur = +sel.value;
+    const prev = [...vals].reverse().find(v => v < cur);
+    if (prev !== undefined) { sel.value = String(prev); renderSheetPreview(); }
+  });
+  document.getElementById('btnIdPlus').addEventListener('click', () => {
+    const sel = document.getElementById('shIdDigits');
+    const vals = [...sel.options].map(o => +o.value);
+    const cur = +sel.value;
+    const next = vals.find(v => v > cur);
+    if (next !== undefined) { sel.value = String(next); renderSheetPreview(); }
+  });
+
+  document.getElementById('logoUpload').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { state.logoDataUrl = rd.result; persist(); renderSheetPreview(); showToast('เปลี่ยนโลโก้โรงเรียนแล้ว'); };
+    rd.readAsDataURL(f);
+  });
+  document.getElementById('btnResetLogo').addEventListener('click', () => {
+    state.logoDataUrl = LOGO_URI; persist(); renderSheetPreview(); showToast('กลับใช้โลโก้เริ่มต้นแล้ว');
+  });
+  document.getElementById('btnSyncToSubject').addEventListener('click', () => {
+    const o = getSheetOptions();
+    const s = state.subjects[state.subject];
+    s.numQuestions = o.numQ; s.numChoices = o.numCh;
+    ensureSubjectShape(s); persist(); populateSubjectSelects();
+    showToast(`ซิงก์วิชาปัจจุบันเป็น ${o.numQ} ข้อ (${o.numCh} ตัวเลือก) แล้ว`);
+  });
+  document.getElementById('btnPrintSheet').addEventListener('click', () => {
+    updatePresetButtons(); renderSheetPreview(); window.print();
+  });
+  document.getElementById('btnDownloadPng').addEventListener('click', () => {
+    const opts = getSheetOptions();
+    const svgStr = buildPageSvg(opts, null, null);
+    const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = 2480;
+      c.height = 3508;
+      const cx = c.getContext('2d');
+      cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, c.width, c.height);
+      cx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      const a = document.createElement('a');
+      a.download = `กระดาษคำตอบ_OMR_${opts.mode.toUpperCase()}_${opts.numQ}ข้อ.png`;
+      a.href = c.toDataURL('image/png'); a.click();
+      showToast('ดาวน์โหลดรูป PNG 300 DPI สำเร็จ');
+    };
+    img.src = url;
+  });
+
+  // Key Editor Events
+  document.querySelectorAll('.set-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeKeySet = btn.dataset.set;
+      document.querySelectorAll('.set-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active'); renderKeyGrid();
+    });
+  });
+  document.getElementById('btnCopySetA').addEventListener('click', () => {
+    if (activeKeySet === 'A') return;
+    const s = state.subjects[state.subject];
+    s.sets[activeKeySet] = JSON.parse(JSON.stringify(s.sets.A));
+    persist(); renderKeyGrid(); showToast(`คัดลอกเฉลยชุด A ไปยังชุด ${activeKeySet} แล้ว`);
+  });
+  document.getElementById('btnGoScanKey').addEventListener('click', () => {
+    document.querySelector('nav.bottom button[data-tab="scan"]').click();
+    document.querySelector('[data-scanmode="key"]').click();
+  });
+  document.getElementById('keyGrid').addEventListener('click', e => {
+    const btn = e.target.closest('.ch-btn'); if (!btn) return;
+    const q = +btn.dataset.q;
+    const item = state.subjects[state.subject].sets[activeKeySet][q];
+    if (btn.dataset.free) {
+      item.free = !item.free;
+    } else {
+      item.free = false;
+      const ch = btn.dataset.ch;
+      const idx = item.ans.indexOf(ch);
+      if (idx >= 0 && item.ans.length > 1) item.ans.splice(idx, 1);
+      else if (idx < 0) item.ans.push(ch);
+    }
+    persist(); renderKeyGrid();
+  });
+  document.getElementById('keyGrid').addEventListener('change', e => {
+    if (!e.target.classList.contains('key-pts')) return;
+    const q = +e.target.dataset.pq;
+    const v = e.target.value.trim();
+    state.subjects[state.subject].sets[activeKeySet][q].pts = v === '' ? null : parseFloat(v);
+    persist(); renderKeyGrid();
+  });
+  ['keyNumQ','keyPtsPerQ','keyNegMark','keyNumChoices','keySubjMax'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+      const s = state.subjects[state.subject];
+      s.numQuestions = Math.max(5, Math.min(60, parseInt(document.getElementById('keyNumQ').value, 10) || 40));
+      s.ptsPerQ = Math.max(0.25, parseFloat(document.getElementById('keyPtsPerQ').value) || 0.5);
+      s.negMark = Math.max(0, parseFloat(document.getElementById('keyNegMark').value) || 0);
+      s.numChoices = parseInt(document.getElementById('keyNumChoices').value, 10) || 5;
+      s.subjMax = Math.max(0, parseFloat(document.getElementById('keySubjMax').value) || 0);
+      ensureSubjectShape(s); persist(); populateSubjectSelects();
+    });
+  });
+  document.getElementById('btnAddSubject').addEventListener('click', () => {
+    const name = document.getElementById('newSubjectName').value.trim(); if (!name) return;
+    const q = Math.max(5, Math.min(60, parseInt(document.getElementById('shCount').value, 10) || 40));
+    const ch = parseInt(document.getElementById('shChoices').value, 10) || 5;
+    state.subjects[name] = { numQuestions: q, numChoices: ch, ptsPerQ: 0.5, negMark: 0, subjMax: 0, sets: makeBlankSets(Array(q).fill('ก')) };
+    state.subject = name; document.getElementById('newSubjectName').value = '';
+    persist(); populateSubjectSelects(); showToast(`เพิ่มวิชา "${name}" แล้ว`);
+  });
+  document.getElementById('btnDeleteSubject').addEventListener('click', () => {
+    const keys = Object.keys(state.subjects);
+    if (keys.length <= 1) { showToast('ต้องเหลืออย่างน้อย 1 วิชา', true); return; }
+    delete state.subjects[state.subject]; state.subject = Object.keys(state.subjects)[0];
+    persist(); populateSubjectSelects(); showToast('ลบรายวิชาแล้ว');
+  });
+  document.getElementById('btnPasteKey').addEventListener('click', () => {
+    const b = document.getElementById('pasteKeyBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none';
+  });
+  document.getElementById('btnApplyPasteKey').addEventListener('click', () => {
+    const raw = document.getElementById('pasteKeyInput').value.toUpperCase();
+    const map = {'1':'ก','2':'ข','3':'ค','4':'ง','5':'จ','A':'ก','B':'ข','C':'ค','D':'ง','E':'จ','ก':'ก','ข':'ข','ค':'ค','ง':'ง','จ':'จ','*':'FREE','ฟ':'FREE'};
+    const tokens = raw.match(/[กขคงจฟA-E1-5\*]/g) || [];
+    if (!tokens.length) { showToast('ไม่พบตัวเลือกในข้อความ', true); return; }
+    const s = state.subjects[state.subject];
+    tokens.slice(0, s.numQuestions).forEach((t, i) => {
+      if (map[t] === 'FREE') s.sets[activeKeySet][i] = { ans: ['ก'], free: true, pts: s.sets[activeKeySet][i].pts };
+      else s.sets[activeKeySet][i] = { ans: [map[t]], free: false, pts: s.sets[activeKeySet][i].pts };
+    });
+    persist(); renderKeyGrid(); document.getElementById('pasteKeyBox').style.display = 'none';
+    showToast(`อัปเดตเฉลยชุด ${activeKeySet} เรียบร้อย`);
+  });
+  document.getElementById('btnExportKeys').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state.subjects, null, 2)], { type: 'application/json' }));
+    a.download = `เฉลย_OMR_${Date.now()}.json`; a.click();
+  });
+  document.getElementById('importKeysFile').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const obj = JSON.parse(rd.result);
+        Object.assign(state.subjects, obj);
+        persist(); populateSubjectSelects(); showToast('นำเข้าเฉลยสำเร็จ');
+      } catch (_) { showToast('ไฟล์ JSON ไม่ถูกต้อง', true); }
+    };
+    rd.readAsText(f);
+  });
+  document.getElementById('btnPushKeysGas').addEventListener('click', pushKeysToGas);
+
+  // Roster Events
+  document.getElementById('btnImportRoster').addEventListener('click', () => {
+    const lines = document.getElementById('rosterPaste').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let added = 0;
+    lines.forEach(ln => {
+      const p = ln.split(/,|\t/).map(x => x.trim());
+      if (p[0]) {
+        const ex = state.roster.findIndex(r => r.id === p[0]);
+        const item = { id: p[0], name: p[1] || '', classroom: p[2] || '', seatNo: p[3] || '' };
+        if (ex >= 0) state.roster[ex] = item; else state.roster.push(item);
+        added++;
+      }
+    });
+    document.getElementById('rosterPaste').value = '';
+    persist(); renderRosterUI(); renderAllResultsUI(); showToast(`นำเข้ารายชื่อ ${added} คนแล้ว`);
+  });
+  document.getElementById('btnClearRoster').addEventListener('click', () => {
+    state.roster = []; persist(); renderRosterUI(); renderAllResultsUI(); showToast('ล้างรายชื่อแล้ว');
+  });
+  document.getElementById('btnPullSyncRoster').addEventListener('click', pullSyncData);
+
+  // Results, Filters, CSV, Backup
+  ['fltSubject','fltClass','passPct'].forEach(id => {
+    document.getElementById(id).addEventListener('input', renderAllResultsUI);
+  });
+  document.getElementById('btnExportCsv').addEventListener('click', () => {
+    const list = getFilteredResults();
+    if (!list.length) { showToast('ยังไม่มีผลคะแนน', true); return; }
+    const h = ['ลำดับ','วิชา','ชุด','รหัสนักเรียน','ชื่อ-สกุล','ห้อง','เลขที่','ถูก','ผิด','ว่าง','ปรนัย','อัตนัย','คะแนนรวม','เต็ม','เวลา'];
+    const rows = list.map((r,i)=>[i+1,`"${r.subject}"`,r.examSet||`"A"`,`"${r.studentId}"`,`"${r.studentName||''}"`,`"${r.classroom||''}"`,`"${r.seatNo}"`,r.correct,r.wrong,r.blank,r.objScore!=null?r.objScore:r.score,r.subjScore||0,r.score,r.maxScore,`"${r.scannedAt}"`]);
+    const csv = '\uFEFF' + [h.join(','), ...rows.map(r=>r.join(','))].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `ผลคะแนน_OMR_${Date.now()}.csv`; a.click();
+  });
+  document.getElementById('btnExportItemCsv').addEventListener('click', () => {
+    const tbl = document.getElementById('itemTbl');
+    const lines = [...tbl.querySelectorAll('tr')].map(tr => [...tr.querySelectorAll('th,td')].map(td => `"${td.innerText.replace(/"/g,'""')}"`).join(','));
+    const csv = '\uFEFF' + lines.join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `วิเคราะห์ข้อสอบ_OMR_${Date.now()}.csv`; a.click();
+  });
+  document.getElementById('btnClearResults').addEventListener('click', () => {
+    const btn = document.getElementById('btnClearResults');
+    if (btn.dataset.armed === '1') {
+      state.results = []; persist(); renderAllResultsUI(); updateSyncUI();
+      btn.dataset.armed = '0'; btn.textContent = 'ล้างทั้งหมด'; showToast('ล้างผลคะแนนแล้ว');
+    } else {
+      btn.dataset.armed = '1'; btn.textContent = 'กดอีกครั้งเพื่อยืนยัน';
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => { btn.dataset.armed = '0'; btn.textContent = 'ล้างทั้งหมด'; }, 3500);
+    }
+  });
+  document.getElementById('autoSyncToggle').addEventListener('change', e => { state.autoSync = !!e.target.checked; persist(); });
+  document.getElementById('btnSaveGasUrl').addEventListener('click', () => {
+    const v = document.getElementById('gasUrlInput').value.trim();
+    if (v && !v.startsWith('https://')) { showToast('ลิงก์ต้องขึ้นต้นด้วย https://', true); return; }
+    state.gasUrl = v; persist(); updateSyncUI(); showToast(v ? 'บันทึกลิงก์ Web App แล้ว' : 'ล้างลิงก์แล้ว');
+  });
+  document.getElementById('btnSyncNow').addEventListener('click', syncPending);
+  document.getElementById('btnPullFromSheets').addEventListener('click', pullSyncData);
+  document.getElementById('btnBackupJson').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' }));
+    a.download = `OMR_Backup_${Date.now()}.json`; a.click();
+  });
+  document.getElementById('restoreJsonFile').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const obj = JSON.parse(rd.result);
+        if (obj && obj.subjects) { state = obj; persist(); initUI(); showToast('กู้คืนข้อมูลทั้งหมดสำเร็จ'); }
+      } catch (_) { showToast('ไฟล์สำรองไม่ถูกต้อง', true); }
+    };
+    rd.readAsText(f);
+  });
+
+  // Slip modal
+  document.getElementById('btnCloseSlip').addEventListener('click', () => document.getElementById('slipModal').classList.remove('show'));
+  document.getElementById('btnCopySlip').addEventListener('click', () => {
+    navigator.clipboard?.writeText(currentSlipText).then(() => showToast('คัดลอกข้อความส่ง LINE แล้ว')).catch(() => showToast('คัดลอกไม่สำเร็จ', true));
+  });
+
+  function initUI() {
+    document.getElementById('shSchool').value = state.sheetSchool || 'โรงเรียนรมย์บุรีพิทยาคม รัชมังคลาภิเษก';
+    document.getElementById('shTitle').value = state.sheetTitle || 'กระดาษคำตอบแบบทดสอบกลางภาค ภาคเรียนที่ 2 ปีการศึกษา 2569';
+    document.getElementById('shSub').value = state.sheetSub || 'ม.4';
+    document.getElementById('shTeacher').value = state.sheetTeacher || 'นายกิตติพิชญ์ มุลเมืองแสน';
+    document.getElementById('gasUrlInput').value = state.gasUrl || '';
+    document.getElementById('autoSyncToggle').checked = state.autoSync !== false;
+    document.getElementById('scanSheetMode').value = state.sheetMode || 'a4';
+    document.getElementById('layoutA4Btn').classList.toggle('active', (state.sheetMode||'a4') === 'a4');
+    document.getElementById('layoutA5Btn').classList.toggle('active', state.sheetMode === 'a5');
+    populateSubjectSelects();
+    renderRosterUI();
+    renderAllResultsUI();
+    updatePresetButtons();
+    updateSyncUI();
+  }
+  initUI();
+  window.addEventListener('online', () => { if (state.autoSync) syncPending(); });
+  setTimeout(() => { document.getElementById('splash').classList.add('hide'); }, 850);
+})();
+</script>
 </body>
 </html>
